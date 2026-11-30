@@ -13,6 +13,11 @@ function s.initial_effect(c)
 	e1:SetOperation(s.activate)
 	c:RegisterEffect(e1)
 end
+if FusionSpell then
+	function s.fs_fusfilter(c)
+		return c:IsSetCard(0xdd)
+	end
+end
 function s.filter1(c,e)
 	return c:IsFaceupEx() and c:IsType(TYPE_MONSTER) and c:IsCanBeFusionMaterial() and c:IsAbleToDeck() and not c:IsImmuneToEffect(e)
 end
@@ -28,17 +33,32 @@ function s.rsfilter(c)
 end
 function s.target(e,tp,eg,ep,ev,re,r,rp,chk)
 	local chkf=tp
-	local mg=Duel.GetMatchingGroup(s.filter1,tp,LOCATION_HAND+LOCATION_GRAVE+LOCATION_REMOVED,0,nil,e)
-	local res1=Duel.IsExistingMatchingCard(s.filter2,tp,LOCATION_EXTRA,0,1,nil,e,tp,mg,nil,chkf)
-		and (not e:IsCostChecked() or Duel.GetFlagEffect(tp,id)==0)
-	if not res1 then
-		local ce=Duel.GetChainMaterial(tp)
-		if ce~=nil then
-			local fgroup=ce:GetTarget()
-			local mg3=fgroup(ce,e,tp)
-			local mf=ce:GetValue()
-			res1=Duel.IsExistingMatchingCard(s.filter2,tp,LOCATION_EXTRA,0,1,nil,e,tp,mg3,mf,chkf)
-				and (not e:IsCostChecked() or Duel.GetFlagEffect(tp,id)==0)
+	local res1=false
+	if FusionSpell then
+		local fe=FusionSpell.CreateSummonEffect(e:GetHandler(),{
+			fusfilter=s.fs_fusfilter,
+			pre_select_mat_location=LOCATION_HAND|LOCATION_GRAVE|LOCATION_REMOVED,
+			mat_operation_code_map={
+				{ [LOCATION_HAND]=FusionSpell.FUSION_OPERATION_SHUFFLE },
+				{ [LOCATION_GRAVE]=FusionSpell.FUSION_OPERATION_SHUFFLE },
+				{ [LOCATION_REMOVED]=FusionSpell.FUSION_OPERATION_SHUFFLE }
+			}
+		})
+		res1=fe:GetTarget()(e,tp,eg,ep,ev,re,r,rp,0)
+			and (not e:IsCostChecked() or Duel.GetFlagEffect(tp,id)==0)
+	else
+		local mg=Duel.GetMatchingGroup(s.filter1,tp,LOCATION_HAND+LOCATION_GRAVE+LOCATION_REMOVED,0,nil,e)
+		res1=Duel.IsExistingMatchingCard(s.filter2,tp,LOCATION_EXTRA,0,1,nil,e,tp,mg,nil,chkf)
+			and (not e:IsCostChecked() or Duel.GetFlagEffect(tp,id)==0)
+		if not res1 then
+			local ce=Duel.GetChainMaterial(tp)
+			if ce~=nil then
+				local fgroup=ce:GetTarget()
+				local mg3=fgroup(ce,e,tp)
+				local mf=ce:GetValue()
+				res1=Duel.IsExistingMatchingCard(s.filter2,tp,LOCATION_EXTRA,0,1,nil,e,tp,mg3,mf,chkf)
+					and (not e:IsCostChecked() or Duel.GetFlagEffect(tp,id)==0)
+			end
 		end
 	end
 	local mg1=Duel.GetMatchingGroup(s.rfilter,tp,LOCATION_HAND+LOCATION_MZONE,0,nil)
@@ -68,7 +88,18 @@ function s.target(e,tp,eg,ep,ev,re,r,rp,chk)
 	end
 end
 function s.activate(e,tp,eg,ep,ev,re,r,rp)
-	if e:GetLabel()==1 then
+	if e:GetLabel()==1 and FusionSpell then
+		local fe=FusionSpell.CreateSummonEffect(e:GetHandler(),{
+			fusfilter=s.fs_fusfilter,
+			pre_select_mat_location=LOCATION_HAND|LOCATION_GRAVE|LOCATION_REMOVED,
+			mat_operation_code_map={
+				{ [LOCATION_HAND]=FusionSpell.FUSION_OPERATION_SHUFFLE },
+				{ [LOCATION_GRAVE]=FusionSpell.FUSION_OPERATION_SHUFFLE },
+				{ [LOCATION_REMOVED]=FusionSpell.FUSION_OPERATION_SHUFFLE }
+			}
+		})
+		fe:GetOperation()(e,tp,eg,ep,ev,re,r,rp)
+	elseif e:GetLabel()==1 then
 		local chkf=tp
 		local mg=Duel.GetMatchingGroup(aux.NecroValleyFilter(s.filter1),tp,LOCATION_HAND+LOCATION_GRAVE+LOCATION_REMOVED,0,nil,e)
 		local sg1=Duel.GetMatchingGroup(s.filter2,tp,LOCATION_EXTRA,0,nil,e,tp,mg,nil,chkf)
