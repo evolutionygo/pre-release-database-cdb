@@ -2,14 +2,53 @@
 function c55704856.initial_effect(c)
 	aux.AddCodeList(c,70095154)
 	--Activate
-	local e1=Effect.CreateEffect(c)
-	e1:SetCategory(CATEGORY_SPECIAL_SUMMON+CATEGORY_FUSION_SUMMON)
-	e1:SetType(EFFECT_TYPE_ACTIVATE)
-	e1:SetCode(EVENT_FREE_CHAIN)
-	e1:SetCountLimit(1,55704856+EFFECT_COUNT_CODE_OATH)
-	e1:SetTarget(c55704856.target)
-	e1:SetOperation(c55704856.activate)
-	c:RegisterEffect(e1)
+	if FusionSpell then
+		local e1=FusionSpell.CreateSummonEffect(c,{
+			fusfilter=c55704856.fusfilter,
+			pre_select_mat_location=LOCATION_MZONE|LOCATION_REMOVED,
+			mat_operation_code_map={
+				{ [LOCATION_DECK]=FusionSpell.FUSION_OPERATION_GRAVE },
+				{ [0xff]=FusionSpell.FUSION_OPERATION_SHUFFLE }
+			},
+			additional_fcheck=c55704856.fs_fcheck,
+			stage_x_operation=c55704856.stage_x_operation
+		})
+		e1:SetCountLimit(1,55704856+EFFECT_COUNT_CODE_OATH)
+		c:RegisterEffect(e1)
+	else
+		local e1=Effect.CreateEffect(c)
+		e1:SetCategory(CATEGORY_SPECIAL_SUMMON+CATEGORY_FUSION_SUMMON)
+		e1:SetType(EFFECT_TYPE_ACTIVATE)
+		e1:SetCode(EVENT_FREE_CHAIN)
+		e1:SetCountLimit(1,55704856+EFFECT_COUNT_CODE_OATH)
+		e1:SetTarget(c55704856.target)
+		e1:SetOperation(c55704856.activate)
+		c:RegisterEffect(e1)
+	end
+end
+if FusionSpell then
+	function c55704856.fusfilter(c)
+		return aux.IsMaterialListSetCard(c,0x1093)==true
+	end
+	function c55704856.fs_fcheck(tp,mg,fc,mg_all)
+		local f=fc.cyber_fusion_check or c55704856.fcheck
+		return f(tp,mg_all,fc)
+	end
+	function c55704856.stage_x_operation(e,tc,tp,stage)
+		if stage==FusionSpell.STAGE_AT_SUMMON_OPERATION_FINISH then
+			local fid=e:GetHandler():GetFieldID()
+			tc:RegisterFlagEffect(55704856,RESET_EVENT+RESETS_STANDARD+RESET_PHASE+PHASE_END,0,1,fid)
+			local e1=Effect.CreateEffect(e:GetHandler())
+			e1:SetType(EFFECT_TYPE_FIELD)
+			e1:SetCode(EFFECT_CANNOT_ATTACK)
+			e1:SetProperty(EFFECT_FLAG_OATH)
+			e1:SetTargetRange(LOCATION_MZONE,0)
+			e1:SetTarget(c55704856.ftarget)
+			e1:SetLabel(fid)
+			e1:SetReset(RESET_PHASE+PHASE_END)
+			Duel.RegisterEffect(e1,tp)
+		end
+	end
 end
 function c55704856.filter0(c)
 	return (c:IsLocation(LOCATION_MZONE) or c:IsFaceup()) and c:IsCanBeFusionMaterial() and c:IsAbleToDeck()
