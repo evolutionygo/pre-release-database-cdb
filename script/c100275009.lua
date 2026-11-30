@@ -69,20 +69,26 @@ end
 function s.rcostfilter(c,e,tp)
 	return c:IsAbleToGraveAsCost() and s.ritcheck(e,tp,c)
 end
+--a monster sent as the cost, then the target of the first effect
+function s.spcostfilter(c,e,tp)
+	return c:IsAbleToGraveAsCost() and c:IsType(TYPE_MONSTER) and c:IsCanBeSpecialSummoned(e,0,tp,false,false)
+		and Duel.GetLocationCount(tp,LOCATION_MZONE)>0
+end
+--activated if an effect can be applied before the cost, and an effect is chosen as it can be applied once the cost is
+--paid (FAQ 11724 of ダイガスタ・エメラル): a monster sent as the cost may be the target of the first
 function s.target(e,tp,eg,ep,ev,re,r,rp,chk,chkc)
 	if chkc then return chkc:IsLocation(LOCATION_GRAVE) and s.spfilter(chkc,e,tp) end
 	local b1=s.spcheck(e,tp)
-	local b2=false
-	local b3=false
+	local b2=s.fuscheck(e,tp,nil)
+	local b3=s.ritcheck(e,tp,nil)
+	local before=b1 or b2 or b3
 	if e:IsCostChecked() then
 		b1=b1 and Duel.IsExistingMatchingCard(s.costfilter,tp,LOCATION_HAND,0,1,nil)
+			or Duel.IsExistingMatchingCard(s.spcostfilter,tp,LOCATION_HAND,0,1,nil,e,tp)
 		b2=Duel.IsExistingMatchingCard(s.fcostfilter,tp,LOCATION_HAND,0,1,nil,e,tp)
 		b3=Duel.IsExistingMatchingCard(s.rcostfilter,tp,LOCATION_HAND,0,1,nil,e,tp)
-	else
-		b2=s.fuscheck(e,tp,nil)
-		b3=s.ritcheck(e,tp,nil)
 	end
-	if chk==0 then return b1 or b2 or b3 end
+	if chk==0 then return before and (b1 or b2 or b3) end
 	local op=aux.SelectFromOptions(tp,
 		{b1,aux.Stringid(id,1),1},
 		{b2,aux.Stringid(id,2),2},
@@ -91,7 +97,11 @@ function s.target(e,tp,eg,ep,ev,re,r,rp,chk,chkc)
 	if op==1 then
 		if e:IsCostChecked() then
 			e:SetCategory(CATEGORY_SPECIAL_SUMMON)
-			Duel.DiscardHand(tp,s.costfilter,1,1,REASON_COST)
+			if s.spcheck(e,tp) then
+				Duel.DiscardHand(tp,s.costfilter,1,1,REASON_COST)
+			else
+				Duel.DiscardHand(tp,s.spcostfilter,1,1,REASON_COST,nil,e,tp)
+			end
 		end
 		Duel.Hint(HINT_SELECTMSG,tp,HINTMSG_SPSUMMON)
 		local g=Duel.SelectTarget(tp,s.spfilter,tp,LOCATION_GRAVE,LOCATION_GRAVE,1,1,nil,e,tp)
