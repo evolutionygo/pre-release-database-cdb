@@ -88,56 +88,58 @@ function s.target(e,tp,eg,ep,ev,re,r,rp,chk)
 	end
 end
 function s.activate(e,tp,eg,ep,ev,re,r,rp)
-	if e:GetLabel()==1 and FusionSpell then
-		local fe=FusionSpell.CreateSummonEffect(e:GetHandler(),{
-			fusfilter=s.fs_fusfilter,
-			pre_select_mat_location=LOCATION_HAND|LOCATION_GRAVE|LOCATION_REMOVED,
-			mat_operation_code_map={
-				{ [LOCATION_HAND]=FusionSpell.FUSION_OPERATION_SHUFFLE },
-				{ [LOCATION_GRAVE]=FusionSpell.FUSION_OPERATION_SHUFFLE },
-				{ [LOCATION_REMOVED]=FusionSpell.FUSION_OPERATION_SHUFFLE }
-			}
-		})
-		fe:GetOperation()(e,tp,eg,ep,ev,re,r,rp)
-	elseif e:GetLabel()==1 then
-		local chkf=tp
-		local mg=Duel.GetMatchingGroup(aux.NecroValleyFilter(s.filter1),tp,LOCATION_HAND+LOCATION_GRAVE+LOCATION_REMOVED,0,nil,e)
-		local sg1=Duel.GetMatchingGroup(s.filter2,tp,LOCATION_EXTRA,0,nil,e,tp,mg,nil,chkf)
-		local mg3=nil
-		local sg2=nil
-		local ce=Duel.GetChainMaterial(tp)
-		if ce~=nil then
-			local fgroup=ce:GetTarget()
-			mg3=fgroup(ce,e,tp)
-			local mf=ce:GetValue()
-			sg2=Duel.GetMatchingGroup(s.filter2,tp,LOCATION_EXTRA,0,nil,e,tp,mg3,mf,chkf)
-		end
-		if sg1:GetCount()>0 or (sg2~=nil and sg2:GetCount()>0) then
-			local sg=sg1:Clone()
-			if sg2 then sg:Merge(sg2) end
-			Duel.Hint(HINT_SELECTMSG,tp,HINTMSG_SPSUMMON)
-			local tg=sg:Select(tp,1,1,nil)
-			local tc=tg:GetFirst()
-			if sg1:IsContains(tc) and (sg2==nil or not sg2:IsContains(tc) or ce and not Duel.SelectYesNo(tp,ce:GetDescription())) then
-				local mat=Duel.SelectFusionMaterial(tp,tc,mg,nil,chkf)
-				tc:SetMaterial(mat)
-				if mat:IsExists(Card.IsLocation,1,nil,LOCATION_HAND) then
-					local cg=mat:Filter(Card.IsLocation,nil,LOCATION_HAND)
-					Duel.ConfirmCards(1-tp,cg)
-				end
-				if mat:Filter(Card.IsLocation,nil,LOCATION_GRAVE+LOCATION_REMOVED):GetCount()>0 then
-					local cg=mat:Filter(Card.IsLocation,nil,LOCATION_GRAVE+LOCATION_REMOVED)
-					Duel.HintSelection(cg)
-				end
-				Duel.SendtoDeck(mat,nil,SEQ_DECKSHUFFLE,REASON_EFFECT+REASON_MATERIAL+REASON_FUSION)
-				Duel.BreakEffect()
-				Duel.SpecialSummon(tc,SUMMON_TYPE_FUSION,tp,tp,false,false,POS_FACEUP)
-			elseif ce then
-				local mat2=Duel.SelectFusionMaterial(tp,tc,mg3,nil,chkf)
-				local fop=ce:GetOperation()
-				fop(ce,e,tp,tc,mat2)
+	if e:GetLabel()==1 then
+		if FusionSpell then
+			local fe=FusionSpell.CreateSummonEffect(e:GetHandler(),{
+				fusfilter=s.fs_fusfilter,
+				pre_select_mat_location=LOCATION_HAND|LOCATION_GRAVE|LOCATION_REMOVED,
+				mat_operation_code_map={
+					{ [LOCATION_HAND]=FusionSpell.FUSION_OPERATION_SHUFFLE },
+					{ [LOCATION_GRAVE]=FusionSpell.FUSION_OPERATION_SHUFFLE },
+					{ [LOCATION_REMOVED]=FusionSpell.FUSION_OPERATION_SHUFFLE }
+				}
+			})
+			fe:GetOperation()(e,tp,eg,ep,ev,re,r,rp)
+		else
+			local chkf=tp
+			local mg=Duel.GetMatchingGroup(aux.NecroValleyFilter(s.filter1),tp,LOCATION_HAND+LOCATION_GRAVE+LOCATION_REMOVED,0,nil,e)
+			local sg1=Duel.GetMatchingGroup(s.filter2,tp,LOCATION_EXTRA,0,nil,e,tp,mg,nil,chkf)
+			local mg3=nil
+			local sg2=nil
+			local ce=Duel.GetChainMaterial(tp)
+			if ce~=nil then
+				local fgroup=ce:GetTarget()
+				mg3=fgroup(ce,e,tp)
+				local mf=ce:GetValue()
+				sg2=Duel.GetMatchingGroup(s.filter2,tp,LOCATION_EXTRA,0,nil,e,tp,mg3,mf,chkf)
 			end
-			tc:CompleteProcedure()
+			if sg1:GetCount()>0 or (sg2~=nil and sg2:GetCount()>0) then
+				local sg=sg1:Clone()
+				if sg2 then sg:Merge(sg2) end
+				Duel.Hint(HINT_SELECTMSG,tp,HINTMSG_SPSUMMON)
+				local tg=sg:Select(tp,1,1,nil)
+				local tc=tg:GetFirst()
+				if sg1:IsContains(tc) and (sg2==nil or not sg2:IsContains(tc) or ce and not Duel.SelectYesNo(tp,ce:GetDescription())) then
+					local mat=Duel.SelectFusionMaterial(tp,tc,mg,nil,chkf)
+					tc:SetMaterial(mat)
+					if mat:IsExists(Card.IsLocation,1,nil,LOCATION_HAND) then
+						local cg=mat:Filter(Card.IsLocation,nil,LOCATION_HAND)
+						Duel.ConfirmCards(1-tp,cg)
+					end
+					if mat:Filter(Card.IsLocation,nil,LOCATION_GRAVE+LOCATION_REMOVED):GetCount()>0 then
+						local cg=mat:Filter(Card.IsLocation,nil,LOCATION_GRAVE+LOCATION_REMOVED)
+						Duel.HintSelection(cg)
+					end
+					Duel.SendtoDeck(mat,nil,SEQ_DECKSHUFFLE,REASON_EFFECT+REASON_MATERIAL+REASON_FUSION)
+					Duel.BreakEffect()
+					Duel.SpecialSummon(tc,SUMMON_TYPE_FUSION,tp,tp,false,false,POS_FACEUP)
+				elseif ce then
+					local mat2=Duel.SelectFusionMaterial(tp,tc,mg3,nil,chkf)
+					local fop=ce:GetOperation()
+					fop(ce,e,tp,tc,mat2)
+				end
+				tc:CompleteProcedure()
+			end
 		end
 	elseif e:GetLabel()==2 then
 		::rcancel::
