@@ -30,6 +30,10 @@ function s.spcon(e,c)
 	return Duel.GetLocationCount(c:GetControler(),LOCATION_MZONE)>0
 		and Duel.IsExistingMatchingCard(s.cfilter,c:GetControler(),LOCATION_REMOVED,0,1,nil)
 end
+function s.repfilter(c,tp)
+	return c:IsLocation(LOCATION_MZONE) and c:IsFaceup() and (c:IsType(TYPE_FUSION) or c:IsRace(RACE_SPELLCASTER))
+		and c:IsControler(tp)
+end
 function s.costfilter(c)
 	return c:IsFaceupEx() and c:IsType(TYPE_SPELL)
 end
