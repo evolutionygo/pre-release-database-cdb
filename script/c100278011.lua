@@ -67,16 +67,12 @@ function s.regdam(e,tp,tc)
 	local e1=Effect.CreateEffect(tc)
 	e1:SetType(EFFECT_TYPE_FIELD)
 	e1:SetCode(EFFECT_CHANGE_DAMAGE)
-	e1:SetProperty(EFFECT_FLAG_PLAYER_TARGET+EFFECT_FLAG_ABSOLUTE_TARGET+EFFECT_FLAG_CANNOT_DISABLE)
+	e1:SetProperty(EFFECT_FLAG_PLAYER_TARGET+EFFECT_FLAG_CANNOT_DISABLE)
 	e1:SetRange(LOCATION_ONFIELD)
 	e1:SetLabelObject(tc)
 	e1:SetCondition(s.damcon)
 	e1:SetValue(0)
-	if tp==0 then
-		e1:SetTargetRange(1,0)
-	else
-		e1:SetTargetRange(0,1)
-	end
+	e1:SetTargetRange(1,0)
 	Duel.RegisterEffect(e1,tp)
 	local e2=e1:Clone()
 	e2:SetCode(EFFECT_NO_EFFECT_DAMAGE)
