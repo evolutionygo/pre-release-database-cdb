@@ -45,7 +45,8 @@ function s.target(e,tp,eg,ep,ev,re,r,rp,chk)
 	--this card counts once it is face-up on the field: not yet when its activation is checked, but when the effect is chosen
 	local b2=Duel.GetLocationCount(tp,LOCATION_MZONE)>0
 		and Duel.IsExistingMatchingCard(s.spfilter,tp,LOCATION_DECK,0,1,nil,e,tp)
-		and (not e:IsCostChecked() or Duel.IsExistingMatchingCard(s.cfilter,tp,LOCATION_ONFIELD,LOCATION_ONFIELD,4,nil))
+		and (not e:IsCostChecked()
+			or Duel.IsExistingMatchingCard(s.cfilter,tp,LOCATION_ONFIELD,LOCATION_ONFIELD,4,e:GetHandler()))
 	if chk==0 then return b1 or b2 end
 	local op=aux.SelectFromOptions(tp,
 		{b1,aux.Stringid(id,1),1},
