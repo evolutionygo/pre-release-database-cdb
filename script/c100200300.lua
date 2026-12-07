@@ -59,6 +59,7 @@ function s.thop(e,tp,eg,ep,ev,re,r,rp)
 	end
 end
 function s.tttg(e,c)
+	return c:IsCode(10000020)
 end
 function s.ttcon(e,c,minc)
 	if c==nil then return true end
