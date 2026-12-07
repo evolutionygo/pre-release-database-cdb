@@ -39,6 +39,15 @@ function s.initial_effect(c)
 	e4:SetCondition(s.regcon)
 	e4:SetOperation(s.regop)
 	c:RegisterEffect(e4)
+	--an activation negated does not count
+	local e5=Effect.CreateEffect(c)
+	e5:SetType(EFFECT_TYPE_FIELD+EFFECT_TYPE_CONTINUOUS)
+	e5:SetProperty(EFFECT_FLAG_CANNOT_DISABLE)
+	e5:SetCode(EVENT_CHAIN_NEGATED)
+	e5:SetRange(LOCATION_SZONE)
+	e5:SetCondition(s.negcon)
+	e5:SetOperation(s.negop)
+	c:RegisterEffect(e5)
 end
 function s.thfilter(c)
 	return c:IsCode(10000020) and c:IsAbleToHand()
@@ -50,7 +59,7 @@ function s.thtg(e,tp,eg,ep,ev,re,r,rp,chk)
 	end
 end
 function s.thop(e,tp,eg,ep,ev,re,r,rp)
-	local g=Duel.GetMatchingGroup(s.thfilter,tp,LOCATION_GRAVE,0,nil)
+	local g=Duel.GetMatchingGroup(aux.NecroValleyFilter(s.thfilter),tp,LOCATION_GRAVE,0,nil)
 	if g:GetCount()>0 and Duel.SelectYesNo(tp,aux.Stringid(id,4)) then
 		Duel.Hint(HINT_SELECTMSG,tp,HINTMSG_ATOHAND)
 		local sg=g:Select(tp,1,1,nil)
@@ -73,7 +82,7 @@ end
 function s.regop(e,tp,eg,ep,ev,re,r,rp)
 	local c=e:GetHandler()
 	if c:GetFlagEffect(id)==0 then
-		c:RegisterFlagEffect(id,RESET_EVENT+RESETS_STANDARD,0,1)
+		c:RegisterFlagEffect(id,RESET_EVENT+RESETS_STANDARD,0,1,0)
 		local e1=Effect.CreateEffect(c)
 		e1:SetType(EFFECT_TYPE_FIELD+EFFECT_TYPE_CONTINUOUS)
 		e1:SetCode(EVENT_CHAIN_END)
@@ -81,12 +90,25 @@ function s.regop(e,tp,eg,ep,ev,re,r,rp)
 		e1:SetOperation(s.raiseop)
 		Duel.RegisterEffect(e1,tp)
 	end
+	--the activations of this chain, once at its end
+	c:SetFlagEffectLabel(id,c:GetFlagEffectLabel(id)+1)
+end
+function s.negcon(e,tp,eg,ep,ev,re,r,rp)
+	return rp==tp and re:IsActiveType(TYPE_MONSTER) and re:GetHandler():IsCode(10000020)
+		and e:GetHandler():GetFlagEffect(id)>0
+end
+function s.negop(e,tp,eg,ep,ev,re,r,rp)
+	local c=e:GetHandler()
+	c:SetFlagEffectLabel(id,c:GetFlagEffectLabel(id)-1)
 end
 function s.raiseop(e,tp,eg,ep,ev,re,r,rp)
 	local c=e:GetLabelObject()
 	if c:GetFlagEffect(id)>0 then
+		local ct=c:GetFlagEffectLabel(id)
 		c:ResetFlagEffect(id)
-		Duel.RaiseEvent(c,EVENT_CUSTOM+id,re,r,rp,ep,ev)
+		if ct>0 then
+			Duel.RaiseEvent(c,EVENT_CUSTOM+id,re,r,rp,ep,ev)
+		end
 	end
 	e:Reset()
 end
