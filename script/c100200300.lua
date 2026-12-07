@@ -1,4 +1,5 @@
 --神を呼ぶ三銃士
+local s,id,o=GetID()
 function s.initial_effect(c)
 	aux.AddCodeList(c,10000020)
 	--search
