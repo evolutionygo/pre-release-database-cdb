@@ -42,7 +42,7 @@ function s.spfilter(c,e,tp)
 end
 function s.target(e,tp,eg,ep,ev,re,r,rp,chk)
 	local b1=Duel.IsExistingMatchingCard(s.thfilter,tp,LOCATION_DECK,0,1,nil)
-	--this card counts once it is face-up on the field: not yet when its activation is checked, but when the effect is chosen
+	--the 4 face-up Spells must be there before this card is activated: it is not one of them (Q24440)
 	local b2=Duel.GetLocationCount(tp,LOCATION_MZONE)>0
 		and Duel.IsExistingMatchingCard(s.spfilter,tp,LOCATION_DECK,0,1,nil,e,tp)
 		and (not e:IsCostChecked()
