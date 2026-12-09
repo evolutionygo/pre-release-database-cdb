@@ -94,7 +94,7 @@ function s.thop(e,tp,eg,ep,ev,re,r,rp)
 	Duel.ConfirmCards(1-tp,g)
 end
 function s.rmfilter(c,tp,ec)
-	return c:IsFaceup() and c:IsAbleToRemoveAsCost() and c:IsType(TYPE_SPELL)
+	return c:IsFaceup() and c:IsAbleToRemoveAsCost() and c:IsType(TYPE_SPELL) and c:IsAbleToRemove(tp,POS_FACEUP,REASON_SPSUMMON)
 		and ((ec:IsLocation(LOCATION_HAND) and Duel.GetLocationCount(tp,LOCATION_MZONE)>0) or
 		(ec:IsLocation(LOCATION_EXTRA) and Duel.GetLocationCountFromEx(tp,tp,c,ec)>0))
 end

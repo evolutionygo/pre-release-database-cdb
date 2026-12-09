@@ -49,22 +49,25 @@ function s.activate(e,tp,eg,ep,ev,re,r,rp)
 	if #tg~=2 then return end
 	local lc=tg:GetFirst()
 	if lc==tc then lc=tg:GetNext() end
-	if tc:IsFaceup() and tc:IsRelateToChain() and tc:IsControler(tp)
-		and lc:IsFaceup() and lc:IsRelateToChain() and lc:IsControler(1-tp) then
-		if not Duel.Equip(tp,lc,tc,false) then return end
-		local e1=Effect.CreateEffect(tc)
-		e1:SetType(EFFECT_TYPE_SINGLE)
-		e1:SetProperty(EFFECT_FLAG_OWNER_RELATE)
-		e1:SetCode(EFFECT_EQUIP_LIMIT)
-		e1:SetReset(RESET_EVENT+RESETS_STANDARD)
-		e1:SetValue(s.eqlimit)
-		lc:RegisterEffect(e1)
-		local e2=Effect.CreateEffect(lc)
-		e2:SetType(EFFECT_TYPE_EQUIP)
-		e2:SetCode(EFFECT_UPDATE_ATTACK)
-		e2:SetValue(500)
-		e2:SetReset(RESET_EVENT+RESETS_STANDARD)
-		lc:RegisterEffect(e2)
+	if lc:IsFaceup() and lc:IsRelateToChain() and lc:IsControler(1-tp) then
+		if tc:IsFaceup() and tc:IsRelateToChain() and tc:IsControler(tp) then
+			if not Duel.Equip(tp,lc,tc,false) then return end
+			local e1=Effect.CreateEffect(tc)
+			e1:SetType(EFFECT_TYPE_SINGLE)
+			e1:SetProperty(EFFECT_FLAG_OWNER_RELATE)
+			e1:SetCode(EFFECT_EQUIP_LIMIT)
+			e1:SetReset(RESET_EVENT+RESETS_STANDARD)
+			e1:SetValue(s.eqlimit)
+			lc:RegisterEffect(e1)
+			local e2=Effect.CreateEffect(lc)
+			e2:SetType(EFFECT_TYPE_EQUIP)
+			e2:SetCode(EFFECT_UPDATE_ATTACK)
+			e2:SetValue(500)
+			e2:SetReset(RESET_EVENT+RESETS_STANDARD)
+			lc:RegisterEffect(e2)
+		else
+			Duel.SendtoGrave(lc,REASON_RULE)
+		end
 	end
 end
 function s.eqlimit(e,c)
