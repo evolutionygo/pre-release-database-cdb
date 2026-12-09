@@ -14,6 +14,8 @@ function s.initial_effect(c)
 	e2:SetTargetRange(LOCATION_MZONE,0)
 	e2:SetTarget(s.tntg)
 	e2:SetValue(s.tnval)
+	--at most 1 monster per Synchro Summon (the label is the limit)
+	e2:SetLabel(1)
 	c:RegisterEffect(e2)
 	--search
 	local e3=Effect.CreateEffect(c)
