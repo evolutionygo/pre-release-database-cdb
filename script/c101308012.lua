@@ -28,8 +28,7 @@ function s.initial_effect(c)
 	c:RegisterEffect(e3)
 end
 function s.zcfilter(c)
-	return c:IsFaceup() and c:IsAttribute(ATTRIBUTE_DARK) and c:GetAttack()==0 and c:GetDefense()==0
-		and not c:IsType(TYPE_LINK)
+	return c:IsFaceup() and c:IsAttribute(ATTRIBUTE_DARK) and c:IsAttack(0) and c:IsDefense(0)
 end
 function s.spcon(e,tp,eg,ep,ev,re,r,rp)
 	return Duel.IsExistingMatchingCard(s.zcfilter,tp,LOCATION_MZONE,0,1,nil)

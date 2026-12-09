@@ -30,8 +30,8 @@ function s.sumcost(e,tp,eg,ep,ev,re,r,rp,chk)
 	Duel.SendtoGrave(c,REASON_COST+REASON_DISCARD)
 end
 function s.sumfilter(c)
-	return c:IsAttribute(ATTRIBUTE_DARK) and c:GetAttack()==0 and c:GetDefense()==0
-		and not c:IsType(TYPE_LINK) and c:IsSummonable(true,nil)
+	return c:IsAttribute(ATTRIBUTE_DARK) and c:IsAttack(0) and c:IsDefense(0)
+		and c:IsSummonable(true,nil)
 end
 function s.sumtg(e,tp,eg,ep,ev,re,r,rp,chk)
 	local c=e:GetHandler()
@@ -46,8 +46,8 @@ function s.sumop(e,tp,eg,ep,ev,re,r,rp)
 	end
 end
 function s.spfilter(c,e,tp)
-	return c:IsFaceup() and c:IsAttribute(ATTRIBUTE_DARK) and c:GetAttack()==0 and c:GetDefense()==0
-		and not c:IsType(TYPE_LINK) and c:IsCanBeSpecialSummoned(e,0,tp,false,false)
+	return c:IsFaceup() and c:IsAttribute(ATTRIBUTE_DARK) and c:IsAttack(0) and c:IsDefense(0)
+		and c:IsCanBeSpecialSummoned(e,0,tp,false,false)
 end
 function s.sptg(e,tp,eg,ep,ev,re,r,rp,chk,chkc)
 	if chkc then return false end
