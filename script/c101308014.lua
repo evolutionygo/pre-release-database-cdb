@@ -47,7 +47,8 @@ end
 function s.spop(e,tp,eg,ep,ev,re,r,rp)
 	local c=e:GetHandler()
 	local tc=Duel.GetFirstTarget()
-	if tc:IsRelateToChain() and c:IsRelateToChain()
+	--with the target gone, this card is still Special Summoned (as FAQ 23423, デス・クラーケン): in order, as far as it can go
+	if c:IsRelateToChain()
 		and aux.NecroValleyFilter()(c)
 		and Duel.SpecialSummonStep(c,0,tp,tp,false,false,POS_FACEUP) then
 		local e1=Effect.CreateEffect(c)
@@ -57,7 +58,9 @@ function s.spop(e,tp,eg,ep,ev,re,r,rp)
 		e1:SetValue(LOCATION_REMOVED)
 		e1:SetReset(RESET_EVENT+RESETS_REDIRECT)
 		c:RegisterEffect(e1,true)
-		Duel.SendtoHand(tc,nil,REASON_EFFECT)
+		if tc:IsRelateToChain() then
+			Duel.SendtoHand(tc,nil,REASON_EFFECT)
+		end
 		Duel.SpecialSummonComplete()
 	end
 end
