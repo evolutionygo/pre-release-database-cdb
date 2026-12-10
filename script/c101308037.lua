@@ -3,11 +3,12 @@ local s,id,o=GetID()
 function s.initial_effect(c)
 	aux.AddSynchroProcedure(c,aux.FilterBoolFunction(Card.IsAttribute,ATTRIBUTE_DARK),aux.NonTuner(nil),1,1)
 	c:EnableReviveLimit()
+	--limit
 	local e0=Effect.CreateEffect(c)
 	e0:SetType(EFFECT_TYPE_SINGLE)
 	e0:SetProperty(EFFECT_FLAG_CANNOT_DISABLE+EFFECT_FLAG_UNCOPYABLE)
 	e0:SetCode(EFFECT_SPSUMMON_CONDITION)
-	e0:SetValue(aux.synlimit)
+	e0:SetValue(s.splimit)
 	c:RegisterEffect(e0)
 	--release
 	local e1=Effect.CreateEffect(c)
@@ -33,6 +34,12 @@ function s.initial_effect(c)
 	e2:SetTarget(s.sptg)
 	e2:SetOperation(s.spop)
 	c:RegisterEffect(e2)
+end
+function s.splimit(e,se,sp,st)
+	if e:GetHandler():IsLocation(LOCATION_EXTRA) then
+		return aux.synlimit(e,se,sp,st)
+	end
+	return true
 end
 function s.sprfilter(c)
 	return c:IsFaceup() and c:IsSetCard(0x2f4) and c:IsType(TYPE_MONSTER) and c:IsReleasable(REASON_SPSUMMON)
@@ -103,9 +110,12 @@ function s.spop(e,tp,eg,ep,ev,re,r,rp)
 	if not c:IsRelateToChain() or not c:IsFaceup() or not c:IsReleasable(REASON_EFFECT) then return end
 	if not aux.MustMaterialCheck(nil,tp,EFFECT_MUST_BE_SMATERIAL) then return end
 	local rg=s.getrlg(e,tp,c)
+	if rg:GetCount()==0 then return end
 	Duel.Hint(HINT_SELECTMSG,tp,HINTMSG_RELEASE)
-	local tc=rg:Select(tp,1,1,nil):GetFirst()
+	local sg=rg:Select(tp,1,1,nil)
+	local tc=sg:GetFirst()
 	if not tc then return end
+	Duel.HintSelection(sg)
 	local lv=c:GetLevel()-tc:GetLevel()
 	if Duel.Release(Group.FromCards(c,tc),REASON_EFFECT)>0 then
 		Duel.Hint(HINT_SELECTMSG,tp,HINTMSG_SPSUMMON)
