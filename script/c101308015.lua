@@ -83,12 +83,17 @@ function s.tkop(e,tp,eg,ep,ev,re,r,rp)
 		local token=Duel.CreateToken(tp,id+o)
 		Duel.SpecialSummon(token,0,tp,tp,false,false,POS_FACEUP)
 	end
+	--the player cannot use tokens as Link material (as 85243784, リンク・クロス): theirs or the opponent's, the opponent can
 	local e1=Effect.CreateEffect(e:GetHandler())
 	e1:SetType(EFFECT_TYPE_FIELD)
 	e1:SetCode(EFFECT_CANNOT_BE_LINK_MATERIAL)
-	e1:SetTargetRange(LOCATION_MZONE,0)
+	e1:SetTargetRange(LOCATION_MZONE,LOCATION_MZONE)
 	e1:SetTarget(aux.TargetBoolFunction(Card.IsType,TYPE_TOKEN))
-	e1:SetValue(1)
+	e1:SetValue(s.lklimit)
 	e1:SetReset(RESET_PHASE+PHASE_END)
 	Duel.RegisterEffect(e1,tp)
+end
+function s.lklimit(e,c)
+	if not c then return false end
+	return c:IsControler(e:GetHandlerPlayer())
 end
