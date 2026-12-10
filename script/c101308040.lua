@@ -2,7 +2,7 @@
 local s,id,o=GetID()
 function s.initial_effect(c)
 	c:EnableReviveLimit()
-	aux.AddXyzProcedure(c,nil,8,2,s.ovfilter,aux.Stringid(id,2),2,s.xyzop)
+	aux.AddXyzProcedure(c,nil,8,2,s.ovfilter,aux.Stringid(id,2),99,s.xyzop)
 	--attach
 	local e1=Effect.CreateEffect(c)
 	e1:SetDescription(aux.Stringid(id,0))
