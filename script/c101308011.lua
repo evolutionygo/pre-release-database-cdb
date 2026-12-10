@@ -68,10 +68,11 @@ end
 function s.spop(e,tp,eg,ep,ev,re,r,rp)
 	local g=Duel.GetTargetsRelateToChain():Filter(aux.NecroValleyFilter(),nil)
 	local ft=Duel.GetLocationCount(tp,LOCATION_MZONE)
-	if ft>0 and g:GetCount()>0 then
+	if g:GetCount()>0 then
 		local res=g:GetCount()>1 and Duel.IsPlayerAffectedByEffect(tp,59822133)
 		if not res then
-			if g:GetCount()>ft then
+			--with no zone left, Duel.SpecialSummon puts the targets in the GY, the banished ones too
+			if ft>0 and g:GetCount()>ft then
 				Duel.Hint(HINT_SELECTMSG,tp,HINTMSG_SPSUMMON)
 				local sg=g:Select(tp,ft,ft,nil)
 				Duel.SpecialSummon(sg,0,tp,tp,false,false,POS_FACEUP)
