@@ -5,7 +5,7 @@ function s.initial_effect(c)
 	local e1=Effect.CreateEffect(c)
 	e1:SetType(EFFECT_TYPE_ACTIVATE)
 	e1:SetCode(EVENT_FREE_CHAIN)
-	e1:SetCost(s.cost)
+	--「この効果を発動するターン」 is the turn ① or ② is activated, not the turn the card is
 	c:RegisterEffect(e1)
 	--special summon
 	local e2=Effect.CreateEffect(c)
