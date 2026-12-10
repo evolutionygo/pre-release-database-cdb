@@ -88,8 +88,9 @@ end
 function s.tdop(e,tp,eg,ep,ev,re,r,rp)
 	local c=e:GetHandler()
 	local tc=Duel.GetFirstTarget()
-	if c:IsRelateToChain() and aux.NecroValleyFilter()(c)
-		and tc:IsRelateToChain() and aux.NecroValleyFilter()(tc) then
+	--"that monster and this card": if either cannot be returned, neither is (one unaffected, the other still goes)
+	if c:IsRelateToChain() and aux.NecroValleyFilter()(c) and c:IsAbleToDeck()
+		and tc:IsRelateToChain() and aux.NecroValleyFilter()(tc) and tc:IsAbleToDeck() then
 		local g=Group.FromCards(c,tc)
 		Duel.SendtoDeck(g,nil,SEQ_DECKSHUFFLE,REASON_EFFECT)
 	end
