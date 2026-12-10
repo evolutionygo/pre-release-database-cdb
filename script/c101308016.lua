@@ -55,10 +55,8 @@ function s.spop(e,tp,eg,ep,ev,re,r,rp)
 	local c=e:GetHandler()
 	local tc=Duel.GetFirstTarget()
 	if not (c:IsRelateToChain() and Duel.SpecialSummon(c,0,tp,tp,false,false,POS_FACEUP)>0) then return end
-	if tc:IsRelateToChain() and tc:IsOnField() and tc:IsFaceup() then
-		local pos=POS_FACEUP_DEFENSE
-		if tc:IsPosition(POS_DEFENSE) then pos=POS_FACEUP_ATTACK end
-		Duel.ChangePosition(tc,pos)
+	if tc:IsRelateToChain() and tc:IsOnField() then
+		Duel.ChangePosition(tc,POS_FACEUP_DEFENSE,POS_FACEDOWN_DEFENSE,POS_FACEUP_ATTACK,POS_FACEUP_ATTACK)
 	end
 end
 function s.thfilter(c)

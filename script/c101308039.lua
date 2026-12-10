@@ -1,6 +1,7 @@
 --ハッピィニャ！パパパパレード！！
 local s,id,o=GetID()
 function s.initial_effect(c)
+	aux.AddCodeList(c,101308115)
 	aux.AddSynchroProcedure(c,nil,aux.NonTuner(nil),1)
 	c:EnableReviveLimit()
 	aux.EnablePendulumAttribute(c,false)
@@ -71,7 +72,7 @@ function s.descon(e,tp,eg,ep,ev,re,r,rp)
 	return Duel.GetMatchingGroupCount(s.tkfilter,tp,LOCATION_MZONE,LOCATION_MZONE,nil)>=5
 end
 function s.destg(e,tp,eg,ep,ev,re,r,rp,chk,chkc)
-	if chkc then return false end
+	if chkc then return chkc:IsOnField() end
 	if chk==0 then return Duel.IsExistingTarget(aux.TRUE,tp,LOCATION_ONFIELD,LOCATION_ONFIELD,1,nil) end
 	Duel.Hint(HINT_SELECTMSG,tp,HINTMSG_DESTROY)
 	local g=Duel.SelectTarget(tp,aux.TRUE,tp,LOCATION_ONFIELD,LOCATION_ONFIELD,1,2,nil)

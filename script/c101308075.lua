@@ -1,6 +1,7 @@
 --ピィニャ・ダイブ
 local s,id,o=GetID()
 function s.initial_effect(c)
+	aux.AddCodeList(c,101308115)
 	--disable
 	local e1=Effect.CreateEffect(c)
 	e1:SetDescription(aux.Stringid(id,0))
@@ -34,7 +35,7 @@ end
 function s.distg(e,tp,eg,ep,ev,re,r,rp,chk,chkc)
 	local c=e:GetHandler()
 	local ct=Duel.GetMatchingGroupCount(s.ctfilter,tp,LOCATION_ONFIELD,0,nil)
-	if chkc then return chkc:IsOnField() and aux.NegateAnyFilter(chkc) end
+	if chkc then return chkc:IsOnField() and aux.NegateAnyFilter(chkc) and chkc~=c end
 	if chk==0 then return ct>0 and Duel.IsExistingTarget(aux.NegateAnyFilter,tp,LOCATION_ONFIELD,LOCATION_ONFIELD,1,c) end
 	Duel.Hint(HINT_SELECTMSG,tp,HINTMSG_DISABLE)
 	local g=Duel.SelectTarget(tp,aux.NegateAnyFilter,tp,LOCATION_ONFIELD,LOCATION_ONFIELD,1,ct,c)

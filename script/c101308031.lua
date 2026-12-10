@@ -1,6 +1,7 @@
 --ハッピィニャ！パパパーティー！！
 local s,id,o=GetID()
 function s.initial_effect(c)
+	aux.AddCodeList(c,101308115)
 	c:EnableReviveLimit()
 	aux.EnablePendulumAttribute(c,false)
 	aux.AddFusionProcFunFunRep(c,s.matfilter,s.tkmatfilter,1,99,true)
@@ -97,7 +98,7 @@ function s.thcon(e,tp,eg,ep,ev,re,r,rp)
 	return e:GetHandler():IsSummonType(SUMMON_TYPE_FUSION) and e:GetLabelObject():GetLabel()>0
 end
 function s.thtg(e,tp,eg,ep,ev,re,r,rp,chk,chkc)
-	if chkc then return false end
+	if chkc then return chkc:IsOnField() end
 	local ct=e:GetLabelObject():GetLabel()
 	if chk==0 then return ct>0 and Duel.IsExistingTarget(Card.IsAbleToHand,tp,LOCATION_ONFIELD,LOCATION_ONFIELD,1,nil) end
 	Duel.Hint(HINT_SELECTMSG,tp,HINTMSG_RTOHAND)
@@ -114,7 +115,7 @@ function s.locfilter(c)
 	return c:IsLocation(LOCATION_ONFIELD+LOCATION_GRAVE)
 end
 function s.negcon(e,tp,eg,ep,ev,re,r,rp)
-	if rp~=1-tp or not Duel.IsChainNegatable(ev) then return false end
+	if rp~=1-tp or not Duel.IsChainDisablable(ev) then return false end
 	if not re:IsHasProperty(EFFECT_FLAG_CARD_TARGET) then return true end
 	local g=Duel.GetChainInfo(ev,CHAININFO_TARGET_CARDS)
 	return not g or not g:IsExists(s.locfilter,1,nil)

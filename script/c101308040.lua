@@ -1,6 +1,7 @@
 --ハッピィニャ！プププニコール！！
 local s,id,o=GetID()
 function s.initial_effect(c)
+	aux.AddCodeList(c,101308115)
 	c:EnableReviveLimit()
 	aux.AddXyzProcedure(c,nil,8,2,s.ovfilter,aux.Stringid(id,2),99,s.xyzop)
 	--attach
@@ -13,7 +14,7 @@ function s.initial_effect(c)
 	e1:SetTarget(s.ovtg)
 	e1:SetOperation(s.ovop)
 	c:RegisterEffect(e1)
-	--对方怪兽效果变成破坏衍生物
+	--change effect
 	local e2=Effect.CreateEffect(c)
 	e2:SetDescription(aux.Stringid(id,1))
 	e2:SetType(EFFECT_TYPE_QUICK_O)
@@ -43,7 +44,7 @@ function s.xfilter2(c,e)
 end
 function s.ovtg(e,tp,eg,ep,ev,re,r,rp,chk,chkc)
 	local c=e:GetHandler()
-	if chkc then return false end
+	if chkc then return s.xfilter(chkc,e) end
 	if chk==0 then return c:IsType(TYPE_XYZ)
 		and Duel.IsExistingTarget(s.xfilter,tp,LOCATION_MZONE,0,1,c,e) end
 	Duel.Hint(HINT_SELECTMSG,tp,HINTMSG_XMATERIAL)

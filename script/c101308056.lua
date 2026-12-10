@@ -1,6 +1,7 @@
 --ピィニャ・プラネット
 local s,id,o=GetID()
 function s.initial_effect(c)
+	aux.AddCodeList(c,101308115)
 	--search
 	local e1=Effect.CreateEffect(c)
 	e1:SetDescription(aux.Stringid(id,0))
@@ -28,6 +29,7 @@ function s.initial_effect(c)
 	e3:SetType(EFFECT_TYPE_FIELD+EFFECT_TYPE_TRIGGER_O)
 	e3:SetCode(EVENT_PHASE+PHASE_END)
 	e3:SetRange(LOCATION_FZONE)
+	e3:SetProperty(EFFECT_FLAG_BOTH_SIDE+EFFECT_FLAG_PLAYER_TARGET)
 	e3:SetCountLimit(1)
 	e3:SetCondition(s.drcon)
 	e3:SetTarget(s.drtg)
@@ -72,19 +74,17 @@ function s.atkop(e,tp,eg,ep,ev,re,r,rp)
 	e1:SetReset(RESET_EVENT+RESETS_STANDARD)
 	tc:RegisterEffect(e1)
 end
-function s.tkfilter(c,p)
-	return c:IsFaceup() and c:IsCode(101308115) and c:IsControler(p)
+function s.tkfilter(c)
+	return c:IsFaceup() and c:IsCode(101308115)
 end
 function s.drcon(e,tp,eg,ep,ev,re,r,rp)
-	local p=Duel.GetTurnPlayer()
-	return Duel.IsExistingMatchingCard(s.tkfilter,p,LOCATION_MZONE,0,1,nil,p)
+	return Duel.GetTurnPlayer()==tp and Duel.IsExistingMatchingCard(s.tkfilter,tp,LOCATION_ONFIELD,0,1,nil)
 end
 function s.drtg(e,tp,eg,ep,ev,re,r,rp,chk)
-	local p=Duel.GetTurnPlayer()
-	if chk==0 then return Duel.IsPlayerCanDraw(p,1) end
-	Duel.SetTargetPlayer(p)
+	if chk==0 then return Duel.IsPlayerCanDraw(tp,1) end
+	Duel.SetTargetPlayer(tp)
 	Duel.SetTargetParam(1)
-	Duel.SetOperationInfo(0,CATEGORY_DRAW,nil,0,p,1)
+	Duel.SetOperationInfo(0,CATEGORY_DRAW,nil,0,tp,1)
 end
 function s.drop(e,tp,eg,ep,ev,re,r,rp)
 	local p,d=Duel.GetChainInfo(0,CHAININFO_TARGET_PLAYER,CHAININFO_TARGET_PARAM)
