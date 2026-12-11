@@ -86,11 +86,11 @@ end
 function s.fusmat(e,tp)
 	return Duel.GetMatchingGroup(s.matfilter,tp,LOCATION_MZONE,LOCATION_MZONE,nil,e,tp)
 end
-function s.tkmat(c,tp)
-	return c:IsControler(tp) and c:IsType(TYPE_TOKEN)
+function s.tkmat(c)
+	return c:IsType(TYPE_TOKEN)
 end
 function s.fcheck(tp,sg,fc)
-	return sg:IsExists(s.tkmat,1,nil,tp)
+	return sg:IsExists(s.tkmat,1,nil)
 end
 function s.fusfilter(c,e,tp,m,f,chkf)
 	return c:IsType(TYPE_FUSION) and c:IsRace(RACE_ILLUSION) and (not f or f(c))
