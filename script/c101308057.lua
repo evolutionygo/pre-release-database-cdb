@@ -15,16 +15,46 @@ function s.initial_effect(c)
 	e1:SetOperation(s.tkop)
 	c:RegisterEffect(e1)
 	--fusion
-	local e2=Effect.CreateEffect(c)
-	e2:SetDescription(aux.Stringid(id,1))
-	e2:SetCategory(CATEGORY_SPECIAL_SUMMON+CATEGORY_FUSION_SUMMON)
-	e2:SetType(EFFECT_TYPE_IGNITION)
-	e2:SetRange(LOCATION_GRAVE)
-	e2:SetCountLimit(1,id+o)
-	e2:SetCost(aux.bfgcost)
-	e2:SetTarget(s.fustg)
-	e2:SetOperation(s.fusop)
-	c:RegisterEffect(e2)
+	if FusionSpell then
+		local e2=FusionSpell.CreateSummonEffect(c,{
+			fusfilter=s.fs_fusfilter,
+			fusion_spell_matfilter=s.fs_matfilter,
+			pre_select_mat_location=LOCATION_MZONE,
+			pre_select_mat_opponent_location=LOCATION_MZONE,
+			additional_fcheck=s.fs_fcheck
+		})
+		e2:SetDescription(aux.Stringid(id,1))
+		e2:SetCategory(CATEGORY_SPECIAL_SUMMON+CATEGORY_FUSION_SUMMON)
+		e2:SetType(EFFECT_TYPE_IGNITION)
+		e2:SetRange(LOCATION_GRAVE)
+		e2:SetCountLimit(1,id+o)
+		e2:SetCost(aux.bfgcost)
+		c:RegisterEffect(e2)
+	else
+		local e2=Effect.CreateEffect(c)
+		e2:SetDescription(aux.Stringid(id,1))
+		e2:SetCategory(CATEGORY_SPECIAL_SUMMON+CATEGORY_FUSION_SUMMON)
+		e2:SetType(EFFECT_TYPE_IGNITION)
+		e2:SetRange(LOCATION_GRAVE)
+		e2:SetCountLimit(1,id+o)
+		e2:SetCost(aux.bfgcost)
+		e2:SetTarget(s.fustg)
+		e2:SetOperation(s.fusop)
+		c:RegisterEffect(e2)
+	end
+end
+if FusionSpell then
+	function s.fs_fusfilter(c)
+		return c:IsRace(RACE_ILLUSION)
+	end
+	--the spell's own materials: its controller's monsters, and the opponent's tokens
+	function s.fs_matfilter(c,e,tp)
+		return c:IsControler(tp) or c:IsType(TYPE_TOKEN)
+	end
+	--「トークンを含む」: a token among the materials, the opponent's one 「その際」 allows too (as FAQ 24233, ヤミー★スナッチー)
+	function s.fs_fcheck(tp,mg,fc,mg_all)
+		return mg_all:IsExists(Card.IsType,1,nil,TYPE_TOKEN)
+	end
 end
 function s.tkfilter(c,tp)
 	local p=c:GetControler()
