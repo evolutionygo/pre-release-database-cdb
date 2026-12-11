@@ -78,7 +78,7 @@ function s.lvfilter(c,tp)
 		and c:GetReasonPlayer()==1-tp
 end
 function s.spcon(e,tp,eg,ep,ev,re,r,rp)
-	return eg:IsExists(s.lvfilter,1,nil,tp)
+	return not eg:IsContains(e:GetHandler()) and eg:IsExists(s.lvfilter,1,nil,tp)
 end
 function s.spfilter(c,e,tp)
 	return c:IsSetCard(0x2f5) and c:IsType(TYPE_MONSTER) and c:IsCanBeSpecialSummoned(e,0,tp,false,false)
