@@ -47,7 +47,7 @@ end
 function s.activate(e,tp,eg,ep,ev,re,r,rp)
 	local tc=e:GetLabelObject()
 	--both targets, related to the chain or not: with my monster gone, the opponent's monster still goes to the GY
-	local tg=Duel.GetChainInfo(0,CHAININFO_TARGET_CARDS)
+	local tg=Duel.GetTargetsRelateToChain()
 	local lc=tg:GetFirst()
 	if lc==tc then lc=tg:GetNext() end
 	if lc:IsFaceup() and lc:IsRelateToChain() and lc:IsControler(1-tp) then
