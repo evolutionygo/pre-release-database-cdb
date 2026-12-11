@@ -53,11 +53,12 @@ function s.activate(e,tp,eg,ep,ev,re,r,rp)
 	if lc:IsFaceup() and lc:IsRelateToChain() and lc:IsControler(1-tp) then
 		if tc:IsFaceup() and tc:IsRelateToChain() and tc:IsControler(tp) then
 			if not Duel.Equip(tp,lc,tc,false) then return end
-			local e1=Effect.CreateEffect(tc)
+			local e1=Effect.CreateEffect(lc)
 			e1:SetType(EFFECT_TYPE_SINGLE)
-			e1:SetProperty(EFFECT_FLAG_OWNER_RELATE)
+			e1:SetProperty(EFFECT_FLAG_CANNOT_DISABLE)
 			e1:SetCode(EFFECT_EQUIP_LIMIT)
 			e1:SetReset(RESET_EVENT+RESETS_STANDARD)
+			e1:SetLabelObject(tc)
 			e1:SetValue(s.eqlimit)
 			lc:RegisterEffect(e1)
 			local e2=Effect.CreateEffect(lc)
@@ -72,7 +73,7 @@ function s.activate(e,tp,eg,ep,ev,re,r,rp)
 	end
 end
 function s.eqlimit(e,c)
-	return e:GetOwner()==c
+	return e:GetLabelObject()==c
 end
 function s.tdfilter(c)
 	return c:IsType(TYPE_FUSION+TYPE_SYNCHRO+TYPE_XYZ+TYPE_LINK) and c:IsAbleToDeck()
