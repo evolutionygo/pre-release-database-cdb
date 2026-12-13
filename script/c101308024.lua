@@ -3,7 +3,7 @@ local s,id,o=GetID()
 function s.initial_effect(c)
 	c:EnableCounterPermit(0x7a,LOCATION_MZONE)
 	c:SetCounterLimit(0x7a,3)
-	--spcial summon
+	--special summon
 	local e1=Effect.CreateEffect(c)
 	e1:SetDescription(aux.Stringid(id,0))
 	e1:SetCategory(CATEGORY_SPECIAL_SUMMON)
@@ -61,10 +61,9 @@ function s.acfilter(c,tp)
 	return c:IsSummonPlayer(tp)
 end
 function s.accon(e,tp,eg,ep,ev,re,r,rp)
-	return eg:IsExists(s.acfilter,1,nil,1-tp)
+	return eg:IsExists(s.acfilter,1,nil,1-tp) and not eg:IsContains(e:GetHandler())
 end
 function s.acop(e,tp,eg,ep,ev,re,r,rp)
-	local c=e:GetHandler()
 	e:GetHandler():AddCounter(0x7a,1)
 end
 function s.negcon(e,tp,eg,ep,ev,re,r,rp)
@@ -83,7 +82,7 @@ end
 function s.negop(e,tp,eg,ep,ev,re,r,rp)
 	if Duel.NegateActivation(ev) then
 		local tc=re:GetHandler()
-		if tc:IsFaceup() and tc:IsRelateToEffect(re) and tc:IsType(TYPE_MONSTER) and tc:IsCanTurnSet()
+		if tc:IsFaceup() and tc:IsRelateToChain(ev) and tc:IsType(TYPE_MONSTER) and tc:IsCanTurnSet()
 			and Duel.SelectYesNo(tp,aux.Stringid(id,3)) then
 			Duel.BreakEffect()
 			Duel.ChangePosition(eg,POS_FACEDOWN_DEFENSE)
