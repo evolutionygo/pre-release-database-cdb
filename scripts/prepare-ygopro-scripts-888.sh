@@ -27,6 +27,11 @@ if [ "$branch" = "master" ]; then
   exit 0
 fi
 
+# YGOPRO_SCRIPTS_888_EXACT=1: keep the named branch, never switch to master
+if [ "${YGOPRO_SCRIPTS_888_EXACT:-}" = "1" ]; then
+  exit 0
+fi
+
 git -C "$target_dir" fetch "${depth_args[@]}" origin +refs/heads/master:refs/remotes/origin/master
 
 current_time=$(git -C "$target_dir" log -1 --format=%ct HEAD)

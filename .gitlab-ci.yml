@@ -143,6 +143,12 @@ add_script_diff_no_mc:
   variables:
     YGOPRO_SCRIPTS_888_BRANCH: no-mc
 
+add_script_diff_no_mc_exact:
+  extends: .add_script_diff
+  variables:
+    YGOPRO_SCRIPTS_888_BRANCH: no-mc
+    YGOPRO_SCRIPTS_888_EXACT: "1"
+
 prepare_server_lflist:
   stage: prepare
   dependencies: []
@@ -379,6 +385,18 @@ server:
     paths:
       - server-dist
 
+server_master:
+  extends: server
+  dependencies:
+    - merge_databases
+    - add_script_diff_master
+
+server_no_mc_exact:
+  extends: server
+  dependencies:
+    - merge_databases
+    - add_script_diff_no_mc_exact
+
 server_clear:
   extends: server
   dependencies:
@@ -503,6 +521,8 @@ deploy:
 
 deploy_to_tiramisu:
   extends: .deploy_to_server
+  dependencies:
+    - server_master
   variables:
     SERVER_HOST: tiramisu.moenext.com
     SERVER_USER: mycard
@@ -516,6 +536,8 @@ deploy_to_tiramisu_rc:
 
 deploy_to_koishi:
   extends: .deploy_to_server
+  dependencies:
+    - server_no_mc_exact
   variables:
     SERVER_HOST: koishi.momobako.com
     SERVER_USER: nanahira
