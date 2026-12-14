@@ -86,11 +86,11 @@ CI 会自动计算已经发售的卡，并把修正后的 RC 用 cdb 放入 `tir
 - （可选但建议）在 https://github.com/Fluorohydride/ygopro-scripts 提交相关的脚本 PR。
 - 把 PR 的分支合并到 https://code.moenext.com/mycard/ygopro-scripts-888 内。
   - `master`：会进入 MyCard 服务器。
-  - `no-mc`：不会进入 MyCard 服务器，但是会进入 888 服务器和用户安装的超先行包。
+  - `no-mc`：不会进入 MyCard 服务器，但是会进入 888 服务器。不会进入用户安装的超先行包。
 - 在本仓库创建 `script-fix-xxx.cdb` 列出正在测试的卡。
 - 如果需要修改提示文本等，请在 `test-update-xxx.cdb` 列出正在测试的卡。
 
-完成上述步骤后，`ygopro-scripts-888` 的 `no-mc` 分支和正式脚本库的差异部分，会自动更新到 888 服务器和用户安装的超先行包。`master` 分支用于需要进入 MyCard 服务器的脚本机制测试。
+完成上述步骤后，`ygopro-scripts-888` 的 `no-mc` 分支和正式脚本库的差异部分，会自动更新到 888 服务器。用户安装的超先行包只含本仓库的脚本，不含 `ygopro-scripts-888` 的任何脚本。`master` 分支用于需要进入 MyCard 服务器的脚本机制测试。
 
 每次 YGOPro 正式更新，需要把 `ygopro-scripts-888` 仓库的 `master` 和 `no-mc` 分支 reset 到最新的正式脚本版本。
 
