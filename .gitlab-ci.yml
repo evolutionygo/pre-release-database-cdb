@@ -338,6 +338,14 @@ pack:
     - mv test-release.cdb data/
     - mv test-update.cdb data/
     - mv pics data/
+    # The client packages carry only this repository's scripts: fail on any other file in script/
+    - |
+      extra=$(comm -13 <(git ls-files script | sort) <(find script -type f | sort))
+      if [ -n "$extra" ]; then
+        echo "script/ has files that are not in this repository:"
+        echo "$extra"
+        exit 1
+      fi
     - mv script data/
     - mv *.conf data/
     - mv pack data/
