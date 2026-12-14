@@ -511,6 +511,11 @@ deploy:
   stage: deploy
   tags:
     - linux
+  # One deploy per target at a time, and an older pipeline never overwrites a newer one's deploy:
+  # with an environment, GitLab drops outdated deployment jobs ("Prevent outdated deployment jobs").
+  resource_group: $CI_JOB_NAME
+  environment:
+    name: $CI_JOB_NAME
   dependencies:
     - server
   variables:
