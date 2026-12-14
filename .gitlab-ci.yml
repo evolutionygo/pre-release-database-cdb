@@ -318,9 +318,10 @@ pack:
   only:
     - master
     - tags
+  # The client packages carry only this repository's scripts. The scripts copied from ygopro-scripts-888
+  # (add_script_diff_*) are for the servers only.
   dependencies:
     - merge_databases
-    - add_script_diff_no_mc
     - json
     - json2
     - pre_release_code2name
