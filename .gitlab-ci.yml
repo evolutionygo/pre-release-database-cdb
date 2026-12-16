@@ -423,7 +423,13 @@ server_rc:
   tags: 
     - linux
   script:
-    - aws s3 --endpoint=https://minio.moenext.com:9000 sync $uploadDir/ s3://mycard/ygopro-super-pre/$uploadDir
+    - &minio_sync aws s3 --endpoint=https://minio.moenext.com:9000 sync $uploadDir/ s3://mycard/ygopro-super-pre/$uploadDir
+
+.minio_cdn:
+  extends: .minio
+  script:
+    - *minio_sync
+    - python3 .ci/notify-cdn.py "$uploadDir/"
 
 upload_archive:
   extends: .minio
@@ -456,7 +462,7 @@ warm_edges:
     - tags
 
 upload_data:
-  extends: .minio
+  extends: .minio_cdn
   stage: deploy2
   variables:
     uploadDir: data
@@ -464,7 +470,7 @@ upload_data:
     - tags
 
 upload_neos:
-  extends: .minio
+  extends: .minio_cdn
   variables:
     uploadDir: neos
   dependencies:
@@ -475,10 +481,16 @@ upload_neos:
 upload_version_json:
   extends: .minio
   script:
-    - aws s3 --endpoint=https://minio.moenext.com:9000 cp data/version.txt s3://mycard/ygopro-super-pre/versions/$CI_COMMIT_REF_NAME/version.txt
-    - aws s3 --endpoint=https://minio.moenext.com:9000 cp data/test-release.json s3://mycard/ygopro-super-pre/versions/$CI_COMMIT_REF_NAME/test-release.json
-    - aws s3 --endpoint=https://minio.moenext.com:9000 cp data/test-release-v2.json s3://mycard/ygopro-super-pre/versions/$CI_COMMIT_REF_NAME/test-release-v2.json
-    - aws s3 --endpoint=https://minio.moenext.com:9000 cp data/pre-release-code2name.json s3://mycard/ygopro-super-pre/versions/$CI_COMMIT_REF_NAME/pre-release-code2name.json
+    - |
+      paths=()
+      for file in version.txt test-release.json test-release-v2.json pre-release-code2name.json; do
+        path="versions/$CI_COMMIT_REF_NAME/$file"
+        aws s3 --endpoint=https://minio.moenext.com:9000 cp "data/$file" "s3://mycard/ygopro-super-pre/$path" || exit 1
+        paths+=("$path")
+      done
+      if [ "${CI_COMMIT_BRANCH:-}" = master ] && [ -z "${CI_COMMIT_TAG:-}" ]; then
+        python3 .ci/notify-cdn.py "${paths[@]}"
+      fi
   only:
     - tags
     - master
