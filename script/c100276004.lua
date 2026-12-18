@@ -44,7 +44,7 @@ function s.operation(e,tp,eg,ep,ev,re,r,rp)
 		e2:SetValue(s.repval)
 		e2:SetReset(RESET_EVENT+RESETS_STANDARD)
 		c:RegisterEffect(e2)
-	else
+	elseif ctype&TYPE_TRAP~=0 then
 		local e3=Effect.CreateEffect(c)
 		e3:SetDescription(aux.Stringid(id,3))
 		e3:SetCategory(CATEGORY_DESTROY)
@@ -79,7 +79,7 @@ function s.repval(e,c)
 end
 function s.descon(e,tp,eg,ep,ev,re,r,rp)
 	local lg=e:GetHandler():GetLinkedGroup()
-	return eg:IsExists(aux.IsInGroup,1,nil,lg)
+	return eg:IsExists(aux.IsInGroup,1,nil,lg) and not eg:IsContains(e:GetHandler())
 end
 function s.destg(e,tp,eg,ep,ev,re,r,rp,chk)
 	local lg=e:GetHandler():GetLinkedGroup()
