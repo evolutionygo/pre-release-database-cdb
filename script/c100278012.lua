@@ -63,8 +63,8 @@ end
 function s.xyzop(e,tp,eg,ep,ev,re,r,rp)
 	local c=e:GetHandler()
 	local tc=Duel.GetFirstTarget()
-	if tc:IsFaceup() and tc:IsRelateToChain() and tc:IsControler(tp) and not tc:IsImmuneToEffect(e)
-		and tc:RemoveOverlayCard(tp,1,1,REASON_EFFECT)>0 and aux.MustMaterialCheck(tc,tp,EFFECT_MUST_BE_XMATERIAL) then
+	if tc:IsRelateToChain() and tc:IsControler(tp) and tc:RemoveOverlayCard(tp,1,1,REASON_EFFECT)>0
+		and tc:IsFaceup() and not tc:IsImmuneToEffect(e) and aux.MustMaterialCheck(tc,tp,EFFECT_MUST_BE_XMATERIAL) then
 		Duel.Hint(HINT_SELECTMSG,tp,HINTMSG_SPSUMMON)
 		local sc=Duel.SelectMatchingCard(tp,s.xyzfilter,tp,LOCATION_EXTRA,0,1,1,nil,e,tp,tc):GetFirst()
 		if sc then
