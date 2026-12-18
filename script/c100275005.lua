@@ -81,11 +81,22 @@ function s.activate(e,tp,eg,ep,ev,re,r,rp)
 	local ac=a:GetAttackAnnouncedCount()
 	local afid=a:GetRealFieldID()
 	local dfid=d and d:GetRealFieldID() or 0
+	--delete group
+	local ec=Effect.CreateEffect(c)
+	ec:SetType(EFFECT_TYPE_FIELD+EFFECT_TYPE_CONTINUOUS)
+	ec:SetCode(EVENT_ADJUST)
+	ec:SetProperty(EFFECT_FLAG_CANNOT_DISABLE)
+	ec:SetLabel(afid,0)
+	ec:SetLabelObject(g)
+	ec:SetOperation(s.rmclear)
+	ec:SetReset(RESET_PHASE+PHASE_END)
+	Duel.RegisterEffect(ec,tp)
+	--remove
 	local e1=Effect.CreateEffect(c)
 	e1:SetType(EFFECT_TYPE_FIELD+EFFECT_TYPE_CONTINUOUS)
 	e1:SetCode(EVENT_BATTLED)
 	e1:SetLabel(c:GetFieldID(),ac,afid,dfid)
-	e1:SetLabelObject(g)
+	e1:SetLabelObject(ec)
 	e1:SetOperation(s.rmop)
 	e1:SetReset(RESET_PHASE+PHASE_DAMAGE)
 	Duel.RegisterEffect(e1,tp)
@@ -117,8 +128,32 @@ function s.samebattler(c,g,fid)
 	if c:IsOnField() then return c:GetRealFieldID()==fid end
 	return true
 end
-function s.rmop(e,tp,eg,ep,ev,re,r,rp)
+function s.release_battle_group(e)
 	local g=e:GetLabelObject()
+	e:SetLabelObject(nil)
+	if g then g:DeleteGroup() end
+	e:Reset()
+end
+function s.rmclear(e,tp,eg,ep,ev,re,r,rp)
+	local afid,entered=e:GetLabel()
+	local ph=Duel.GetCurrentPhase()
+	if ph==PHASE_DAMAGE or ph==PHASE_DAMAGE_CAL then
+		if entered~=1 then
+			e:SetLabel(afid,1)
+		end
+		return
+	end
+	if entered~=1 then
+		local a=Duel.GetAttacker()
+		if a and a:IsOnField() and a:GetRealFieldID()==afid then
+			return
+		end
+	end
+	s.release_battle_group(e)
+end
+function s.rmop(e,tp,eg,ep,ev,re,r,rp)
+	local ec=e:GetLabelObject()
+	local g=ec and ec:GetLabelObject()
 	if not g then return end
 	local fid,ac,afid,dfid=e:GetLabel()
 	local a=Duel.GetAttacker()
@@ -151,6 +186,8 @@ function s.rmop(e,tp,eg,ep,ev,re,r,rp)
 			end
 		end
 	end
+	ec:SetLabelObject(nil)
+	ec:Reset()
 	g:DeleteGroup()
 	e:SetLabelObject(nil)
 end
