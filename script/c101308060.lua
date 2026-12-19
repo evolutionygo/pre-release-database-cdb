@@ -66,13 +66,16 @@ function s.target(e,tp,eg,ep,ev,re,r,rp,chk)
 	end
 	local op,rec=e:GetLabel()
 	if op==1 then
-		e:SetCategory(CATEGORY_RELEASE+CATEGORY_RECOVER+CATEGORY_SPECIAL_SUMMON+CATEGORY_ATKCHANGE+CATEGORY_DEFCHANGE)
+		if e:IsCostChecked() then
+			e:SetCategory(CATEGORY_RECOVER+CATEGORY_SPECIAL_SUMMON+CATEGORY_GRAVE_ACTION)
+		end
 		Duel.SetTargetPlayer(tp)
 		Duel.SetTargetParam(rec)
-		Duel.SetOperationInfo(0,CATEGORY_RECOVER,nil,0,tp,rec)
 		Duel.SetOperationInfo(0,CATEGORY_SPECIAL_SUMMON,nil,1,tp,LOCATION_GRAVE)
 	else
-		e:SetCategory(CATEGORY_SPECIAL_SUMMON+CATEGORY_FUSION_SUMMON+CATEGORY_TODECK+CATEGORY_GRAVE_ACTION)
+		if e:IsCostChecked() then
+			e:SetCategory(CATEGORY_SPECIAL_SUMMON+CATEGORY_FUSION_SUMMON+CATEGORY_TODECK+CATEGORY_GRAVE_ACTION)
+		end
 		Duel.SetOperationInfo(0,CATEGORY_SPECIAL_SUMMON,nil,1,tp,LOCATION_EXTRA)
 		Duel.SetOperationInfo(0,CATEGORY_TODECK,nil,1,tp,LOCATION_GRAVE)
 	end

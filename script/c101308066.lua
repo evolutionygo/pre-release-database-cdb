@@ -26,8 +26,8 @@ end
 function s.oppochk(tp)
 	return Duel.GetTurnPlayer()==1-tp and Duel.IsBattlePhase()
 end
-function s.filter0(c)
-	return c:IsFaceup() and c:IsCanBeFusionMaterial()
+function s.opfilter(c,e)
+	return c:IsFaceup() and c:IsCanBeFusionMaterial() and not c:IsImmuneToEffect(e)
 end
 function s.filter1(c,e)
 	return not c:IsImmuneToEffect(e)
@@ -68,7 +68,7 @@ function s.extramat(e,tp)
 	local mg=Duel.GetFusionMaterial(tp):Filter(s.filter1,nil,e)
 	local tes=nil
 	if s.oppochk(tp) then
-		local mg2=Duel.GetMatchingGroup(s.filter0,tp,0,LOCATION_MZONE,nil):Filter(s.filter1,nil,e)
+		local mg2=Duel.GetMatchingGroup(s.opfilter,tp,0,LOCATION_MZONE,nil,e)
 		if mg2:GetCount()>0 then
 			mg:Merge(mg2)
 			tes=s.apply_code(e,mg2)

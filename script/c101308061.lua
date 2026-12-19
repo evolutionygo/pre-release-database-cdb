@@ -37,7 +37,7 @@ end
 function s.excon(tp)
 	return Duel.IsExistingMatchingCard(s.amzfilter,tp,LOCATION_MZONE+LOCATION_GRAVE,0,1,nil)
 end
-function s.getmat(e,tp,chk)
+function s.getmat(e,tp)
 	local mg=Duel.GetFusionMaterial(tp):Filter(s.fufilter1,nil,e)
 	if s.excon(tp) then
 		local ex=Duel.GetMatchingGroup(s.exfilter1,tp,LOCATION_GRAVE+LOCATION_REMOVED,0,nil,e)
@@ -52,7 +52,7 @@ end
 function s.target(e,tp,eg,ep,ev,re,r,rp,chk)
 	if chk==0 then
 		local chkf=tp
-		local mg1=s.getmat(e,tp,0)
+		local mg1=s.getmat(e,tp)
 		local res=Duel.IsExistingMatchingCard(s.filter2,tp,LOCATION_EXTRA,0,1,nil,e,tp,mg1,nil,chkf)
 		if not res then
 			local ce=Duel.GetChainMaterial(tp)
@@ -76,7 +76,7 @@ function s.hfilter(c)
 end
 function s.activate(e,tp,eg,ep,ev,re,r,rp)
 	local chkf=tp
-	local mg1=s.getmat(e,tp,1)
+	local mg1=s.getmat(e,tp)
 	local sg1=Duel.GetMatchingGroup(s.filter2,tp,LOCATION_EXTRA,0,nil,e,tp,mg1,nil,chkf)
 	local mg2=nil
 	local sg2=nil

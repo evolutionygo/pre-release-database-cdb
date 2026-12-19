@@ -16,13 +16,9 @@ end
 function s.chkfilter(c)
 	return c:IsFaceupEx() and c:IsCardType(TYPE_MONSTER)
 end
----comment
----@param c Card
----@param tp any
----@return boolean
 function s.altfilter(c,tp)
 	return c:IsControler(tp) and c:IsFaceup() and c:IsOnField()
-		and (c:IsAttackAbove(3000) or c:IsDefenseBelow(2500) and c:IsRace(RACE_DRAGON) and c:IsType(TYPE_MONSTER)
+		and (c:IsAttackAbove(3000) and c:IsDefenseBelow(2500) and c:IsRace(RACE_DRAGON) and c:IsType(TYPE_MONSTER)
 			or c:GetTextAttack()>=3000 and c:GetTextDefense()<=2500 and (c:GetOriginalRace()&RACE_DRAGON)~=0 and not c:IsType(TYPE_MONSTER))
 end
 function s.target(e,tp,eg,ep,ev,re,r,rp,chk)
