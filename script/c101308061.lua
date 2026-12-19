@@ -51,19 +51,23 @@ function s.filter2(c,e,tp,m,f,chkf)
 end
 function s.target(e,tp,eg,ep,ev,re,r,rp,chk)
 	if chk==0 then
-		local chkf=tp
-		local mg1=s.getmat(e,tp)
-		local res=Duel.IsExistingMatchingCard(s.filter2,tp,LOCATION_EXTRA,0,1,nil,e,tp,mg1,nil,chkf)
-		if not res then
-			local ce=Duel.GetChainMaterial(tp)
-			if ce~=nil then
-				local fgroup=ce:GetTarget()
-				local mg2=fgroup(ce,e,tp)
-				local mf=ce:GetValue()
-				res=Duel.IsExistingMatchingCard(s.filter2,tp,LOCATION_EXTRA,0,1,nil,e,tp,mg2,mf,chkf)
+		if FusionSpell then
+			return s.fs_fusion_effect(e:GetHandler()):GetTarget()(e,tp,eg,ep,ev,re,r,rp,0)
+		else
+			local chkf=tp
+			local mg1=s.getmat(e,tp)
+			local res=Duel.IsExistingMatchingCard(s.filter2,tp,LOCATION_EXTRA,0,1,nil,e,tp,mg1,nil,chkf)
+			if not res then
+				local ce=Duel.GetChainMaterial(tp)
+				if ce~=nil then
+					local fgroup=ce:GetTarget()
+					local mg2=fgroup(ce,e,tp)
+					local mf=ce:GetValue()
+					res=Duel.IsExistingMatchingCard(s.filter2,tp,LOCATION_EXTRA,0,1,nil,e,tp,mg2,mf,chkf)
+				end
 			end
+			return res
 		end
-		return res
 	end
 	Duel.SetOperationInfo(0,CATEGORY_SPECIAL_SUMMON,nil,1,tp,LOCATION_EXTRA)
 	Duel.SetOperationInfo(0,CATEGORY_TODECK,nil,1,tp,LOCATION_HAND+LOCATION_MZONE+LOCATION_GRAVE+LOCATION_REMOVED)
@@ -75,47 +79,51 @@ function s.hfilter(c)
 	return c:IsLocation(LOCATION_GRAVE+LOCATION_REMOVED) or (c:IsLocation(LOCATION_MZONE) and c:IsFaceup())
 end
 function s.activate(e,tp,eg,ep,ev,re,r,rp)
-	local chkf=tp
-	local mg1=s.getmat(e,tp)
-	local sg1=Duel.GetMatchingGroup(s.filter2,tp,LOCATION_EXTRA,0,nil,e,tp,mg1,nil,chkf)
-	local mg2=nil
-	local sg2=nil
-	local ce=Duel.GetChainMaterial(tp)
-	if ce~=nil then
-		local fgroup=ce:GetTarget()
-		mg2=fgroup(ce,e,tp)
-		local mf=ce:GetValue()
-		sg2=Duel.GetMatchingGroup(s.filter2,tp,LOCATION_EXTRA,0,nil,e,tp,mg2,mf,chkf)
-	end
-	if sg1:GetCount()>0 or (sg2~=nil and sg2:GetCount()>0) then
-		local sg=sg1:Clone()
-		if sg2 then sg:Merge(sg2) end
-		::cancel::
-		Duel.Hint(HINT_SELECTMSG,tp,HINTMSG_SPSUMMON)
-		local tg=sg:Select(tp,1,1,nil)
-		local tc=tg:GetFirst()
-		if sg1:IsContains(tc) and (sg2==nil or not sg2:IsContains(tc) or ce and not Duel.SelectYesNo(tp,ce:GetDescription())) then
-			local mat1=Duel.SelectFusionMaterial(tp,tc,mg1,nil,chkf)
-			if #mat1==0 then goto cancel end
-			tc:SetMaterial(mat1)
-			if mat1:IsExists(s.cffilter,1,nil) then
-				local cg=mat1:Filter(s.cffilter,nil)
-				Duel.ConfirmCards(1-tp,cg)
-			end
-			if mat1:IsExists(s.hfilter,1,nil) then
-				local cg=mat1:Filter(s.hfilter,nil)
-				Duel.HintSelection(cg)
-			end
-			Duel.SendtoDeck(mat1,nil,SEQ_DECKSHUFFLE,REASON_EFFECT+REASON_MATERIAL+REASON_FUSION)
-			Duel.BreakEffect()
-			Duel.SpecialSummon(tc,SUMMON_TYPE_FUSION,tp,tp,false,false,POS_FACEUP)
-		elseif ce then
-			local mat2=Duel.SelectFusionMaterial(tp,tc,mg2,nil,chkf)
-			if #mat2==0 then goto cancel end
-			local fop=ce:GetOperation()
-			fop(ce,e,tp,tc,mat2)
+	if FusionSpell then
+		s.fs_fusion_effect(e:GetHandler()):GetOperation()(e,tp,eg,ep,ev,re,r,rp)
+	else
+		local chkf=tp
+		local mg1=s.getmat(e,tp)
+		local sg1=Duel.GetMatchingGroup(s.filter2,tp,LOCATION_EXTRA,0,nil,e,tp,mg1,nil,chkf)
+		local mg2=nil
+		local sg2=nil
+		local ce=Duel.GetChainMaterial(tp)
+		if ce~=nil then
+			local fgroup=ce:GetTarget()
+			mg2=fgroup(ce,e,tp)
+			local mf=ce:GetValue()
+			sg2=Duel.GetMatchingGroup(s.filter2,tp,LOCATION_EXTRA,0,nil,e,tp,mg2,mf,chkf)
 		end
-		tc:CompleteProcedure()
+		if sg1:GetCount()>0 or (sg2~=nil and sg2:GetCount()>0) then
+			local sg=sg1:Clone()
+			if sg2 then sg:Merge(sg2) end
+			::cancel::
+			Duel.Hint(HINT_SELECTMSG,tp,HINTMSG_SPSUMMON)
+			local tg=sg:Select(tp,1,1,nil)
+			local tc=tg:GetFirst()
+			if sg1:IsContains(tc) and (sg2==nil or not sg2:IsContains(tc) or ce and not Duel.SelectYesNo(tp,ce:GetDescription())) then
+				local mat1=Duel.SelectFusionMaterial(tp,tc,mg1,nil,chkf)
+				if #mat1==0 then goto cancel end
+				tc:SetMaterial(mat1)
+				if mat1:IsExists(s.cffilter,1,nil) then
+					local cg=mat1:Filter(s.cffilter,nil)
+					Duel.ConfirmCards(1-tp,cg)
+				end
+				if mat1:IsExists(s.hfilter,1,nil) then
+					local cg=mat1:Filter(s.hfilter,nil)
+					Duel.HintSelection(cg)
+				end
+				Duel.SendtoDeck(mat1,nil,SEQ_DECKSHUFFLE,REASON_EFFECT+REASON_MATERIAL+REASON_FUSION)
+				Duel.BreakEffect()
+				Duel.SpecialSummon(tc,SUMMON_TYPE_FUSION,tp,tp,false,false,POS_FACEUP)
+			elseif ce then
+				local mat2=Duel.SelectFusionMaterial(tp,tc,mg2,nil,chkf)
+				if #mat2==0 then goto cancel end
+				local fop=ce:GetOperation()
+				fop(ce,e,tp,tc,mat2)
+			end
+			tc:CompleteProcedure()
+		end
 	end
 end
 function s.atkfilter(c)
@@ -142,5 +150,33 @@ function s.atkop(e,tp,eg,ep,ev,re,r,rp)
 		e1:SetValue(ct*500)
 		e1:SetReset(RESET_EVENT+RESETS_STANDARD)
 		tc:RegisterEffect(e1)
+	end
+end
+if FusionSpell then
+	--"地・風属性の融合モンスター１体を融合召喚する"
+	function s.fs_fusfilter(c)
+		return c:IsAttribute(ATTRIBUTE_WIND+ATTRIBUTE_EARTH)
+	end
+	--"自分の手札・フィールドのモンスターを融合素材としてデッキに戻し…自分のフィールドか墓地に「アマゾネス」モンスターが
+	--存在する場合、自分の墓地・除外状態のモンスターも融合素材とする事ができる"
+	function s.fs_amazoness(c)
+		return c:IsFaceup() and c:IsSetCard(0x4) and c:IsType(TYPE_MONSTER)
+	end
+	function s.fs_pre_select_mat_location(tc,tp)
+		local location=LOCATION_HAND|LOCATION_MZONE
+		if Duel.IsExistingMatchingCard(s.fs_amazoness,tp,LOCATION_MZONE+LOCATION_GRAVE,0,1,nil) then
+			location=location|LOCATION_GRAVE|LOCATION_REMOVED
+		end
+		return location
+	end
+	function s.fs_fusion_effect(c)
+		return FusionSpell.CreateSummonEffect(c,{
+			fusfilter=s.fs_fusfilter,
+			pre_select_mat_location=s.fs_pre_select_mat_location,
+			mat_operation_code_map={
+				{ [LOCATION_DECK]=FusionSpell.FUSION_OPERATION_GRAVE },
+				{ [0xff]=FusionSpell.FUSION_OPERATION_SHUFFLE }
+			}
+		})
 	end
 end
