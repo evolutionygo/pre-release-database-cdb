@@ -62,9 +62,13 @@ function s.cost(e,tp,eg,ep,ev,re,r,rp,chk)
 end
 function s.target(e,tp,eg,ep,ev,re,r,rp,chk)
 	if chk==0 then
-		return e:IsCostChecked() or Duel.CheckReleaseGroup(tp,s.recfilter,1,nil) or s.fuscheck(e,tp)
+		return e:IsCostChecked() or s.fuscheck(e,tp)
 	end
 	local op,rec=e:GetLabel()
+	if not e:IsCostChecked() and s.fuscheck(e,tp) then
+		op=2
+		Duel.Hint(HINT_OPSELECTED,1-tp,aux.Stringid(id,2))
+	end
 	if op==1 then
 		if e:IsCostChecked() then
 			e:SetCategory(CATEGORY_RECOVER+CATEGORY_SPECIAL_SUMMON+CATEGORY_GRAVE_ACTION)
@@ -72,7 +76,7 @@ function s.target(e,tp,eg,ep,ev,re,r,rp,chk)
 		Duel.SetTargetPlayer(tp)
 		Duel.SetTargetParam(rec)
 		Duel.SetOperationInfo(0,CATEGORY_SPECIAL_SUMMON,nil,1,tp,LOCATION_GRAVE)
-	else
+	elseif op==2 then
 		if e:IsCostChecked() then
 			e:SetCategory(CATEGORY_SPECIAL_SUMMON+CATEGORY_FUSION_SUMMON+CATEGORY_TODECK+CATEGORY_GRAVE_ACTION)
 		end

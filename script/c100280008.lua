@@ -65,7 +65,7 @@ function s.repfilter(c,tp)
 		and c:IsReason(REASON_EFFECT) and c:GetReasonPlayer()==1-tp and not c:IsReason(REASON_REPLACE)
 end
 function s.reptg(e,tp,eg,ep,ev,re,r,rp,chk)
-	local c=e:GetHandler() or e:GetOwner()
+	local c=e:GetHandler()
 	if chk==0 then return c:IsAbleToGrave()
 		and not c:IsStatus(STATUS_DESTROY_CONFIRMED)
 		and eg:IsExists(s.repfilter,1,nil,tp) end
@@ -88,7 +88,7 @@ function s.setcost(e,tp,eg,ep,ev,re,r,rp,chk)
 	Duel.SendtoDeck(g,nil,SEQ_DECKBOTTOM,REASON_COST)
 end
 function s.settg(e,tp,eg,ep,ev,re,r,rp,chk)
-	local c=e:GetHandler() or e:GetOwner()
+	local c=e:GetHandler()
 	if chk==0 then return c:IsSSetable() end
 	Duel.SetOperationInfo(0,CATEGORY_LEAVE_GRAVE,e:GetHandler(),1,0,0)
 end
