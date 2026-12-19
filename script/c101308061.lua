@@ -29,7 +29,7 @@ function s.fufilter1(c,e)
 	return c:IsAbleToDeck() and not c:IsImmuneToEffect(e)
 end
 function s.exfilter1(c,e)
-	return c:IsFaceupEx() and c:IsCanBeFusionMaterial() and c:IsAbleToDeck() and not c:IsImmuneToEffect(e)
+	return c:IsFaceupEx() and c:IsType(TYPE_MONSTER) and c:IsCanBeFusionMaterial() and c:IsAbleToDeck() and not c:IsImmuneToEffect(e)
 end
 function s.amzfilter(c)
 	return c:IsFaceup() and c:IsSetCard(0x4) and c:IsType(TYPE_MONSTER)
