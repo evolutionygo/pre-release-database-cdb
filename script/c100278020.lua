@@ -60,6 +60,10 @@ end
 function s.thop(e,tp,eg,ep,ev,re,r,rp)
 	local tg=Duel.GetTargetsRelateToChain()
 	if #tg==0 then return end
+	if #tg==1 and tg:IsExists(Card.IsAbleToRemove,1,nil) then
+		Duel.Remove(tg,POS_FACEUP,REASON_EFFECT)
+		return
+	end
 	Duel.Hint(HINT_SELECTMSG,tp,HINTMSG_REMOVE)
 	local rc=tg:FilterSelect(tp,Card.IsAbleToRemove,1,1,nil):GetFirst()
 	if not rc or Duel.Remove(rc,POS_FACEUP,REASON_EFFECT)==0 or not rc:IsLocation(LOCATION_REMOVED) then return end

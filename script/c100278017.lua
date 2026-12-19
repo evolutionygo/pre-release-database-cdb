@@ -20,6 +20,7 @@ function s.initial_effect(c)
 	e2:SetCategory(CATEGORY_LEAVE_GRAVE)
 	e2:SetType(EFFECT_TYPE_IGNITION)
 	e2:SetRange(LOCATION_GRAVE)
+	e2:SetHintTiming(0,TIMINGS_CHECK_MONSTER+TIMING_END_PHASE)
 	e2:SetCountLimit(1,id+o)
 	e2:SetCondition(s.setcon)
 	e2:SetTarget(s.settg)
@@ -46,7 +47,7 @@ end
 function s.activate(e,tp,eg,ep,ev,re,r,rp)
 	local c=e:GetHandler()
 	local tc=Duel.GetFirstTarget()
-	if tc:IsRelateToChain() and tc:IsAttackPos() and Duel.ChangePosition(tc,POS_FACEUP_DEFENSE)>0 then
+	if tc:IsRelateToChain() and tc:IsAttackPos() and Duel.ChangePosition(tc,POS_FACEUP_DEFENSE)>0 and tc:IsCanBeDisabledByEffect(e,true) then
 		Duel.NegateRelatedChain(tc,RESET_TURN_SET)
 		local e1=Effect.CreateEffect(c)
 		e1:SetType(EFFECT_TYPE_SINGLE)

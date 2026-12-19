@@ -69,7 +69,7 @@ end
 function s.desop(e,tp,eg,ep,ev,re,r,rp)
 	local c=e:GetHandler()
 	local tc=Duel.GetFirstTarget()
-	if c:IsRelateToChain() and Duel.GetControl(c,1-tp)>0 and tc:IsRelateToChain() then
+	if c:IsRelateToChain() and Duel.GetControl(c,1-tp)>0 and tc:IsRelateToChain() and tc:IsOnField() then
 		Duel.Destroy(tc,REASON_EFFECT)
 	end
 end

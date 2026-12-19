@@ -66,13 +66,15 @@ function s.otherfilter(c,tc)
 end
 function s.cfilter(c,tp)
 	return c:IsSummonLocation(LOCATION_GRAVE) and c:IsPreviousControler(tp) and c:IsFaceup() and c:IsAttribute(ATTRIBUTE_WATER)
-		and Duel.IsExistingMatchingCard(s.otherfilter,tp,LOCATION_MZONE+LOCATION_GRAVE,0,1,c,c)
 end
 function s.drcon(e,tp,eg,ep,ev,re,r,rp)
 	return eg:IsExists(s.cfilter,1,nil,tp)
 end
+function s.drchkfilter(c,tp)
+	return Duel.IsExistingMatchingCard(s.otherfilter,tp,LOCATION_MZONE+LOCATION_GRAVE,0,1,c,c)
+end
 function s.drtg(e,tp,eg,ep,ev,re,r,rp,chk)
-	if chk==0 then return Duel.IsPlayerCanDraw(tp,2) end
+	if chk==0 then return Duel.IsPlayerCanDraw(tp,2) and eg:IsExists(s.drchkfilter,1,nil,tp) end
 	Duel.SetTargetPlayer(tp)
 	Duel.SetTargetParam(2)
 	Duel.SetOperationInfo(0,CATEGORY_DRAW,nil,0,tp,2)
