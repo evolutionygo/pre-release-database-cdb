@@ -37,18 +37,15 @@ function s.activate(e,tp,eg,ep,ev,re,r,rp)
 	local hasli=Duel.IsExistingMatchingCard(s.lifilter,tp,LOCATION_MZONE,0,1,nil)
 		and Duel.IsExistingMatchingCard(aux.TRUE,tp,LOCATION_ONFIELD,LOCATION_ONFIELD,1,aux.ExceptThisCard(e))
 	if not (haski or hasli) then return end
-	local flag=false
 	if haski and Duel.SelectYesNo(tp,aux.Stringid(id,1)) then
+		Duel.BreakEffect()
 		Duel.Draw(tp,1,REASON_EFFECT)
-		flag=true
 	end
 	if hasli and Duel.SelectYesNo(tp,aux.Stringid(id,2)) then
 		Duel.Hint(HINT_SELECTMSG,tp,HINTMSG_DESTROY)
 		local g=Duel.SelectMatchingCard(tp,aux.TRUE,tp,LOCATION_ONFIELD,LOCATION_ONFIELD,1,1,aux.ExceptThisCard(e))
 		if #g>0 then
-			if flag then
-				Duel.BreakEffect()
-			end
+			Duel.BreakEffect()
 			Duel.HintSelection(g)
 			Duel.Destroy(g,REASON_EFFECT)
 		end
