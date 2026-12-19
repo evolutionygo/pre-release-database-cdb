@@ -36,13 +36,13 @@ function s.activate(e,tp,eg,ep,ev,re,r,rp)
 	local haski=Duel.IsExistingMatchingCard(s.kifilter,tp,LOCATION_MZONE,0,1,nil) and Duel.IsPlayerCanDraw(tp,1)
 	local hasli=Duel.IsExistingMatchingCard(s.lifilter,tp,LOCATION_MZONE,0,1,nil)
 		and Duel.IsExistingMatchingCard(aux.TRUE,tp,LOCATION_ONFIELD,LOCATION_ONFIELD,1,aux.ExceptThisCard(e))
-	if not (haski or hasli) or not Duel.SelectYesNo(tp,aux.Stringid(id,1)) then return end
+	if not (haski or hasli) then return end
 	local flag=false
-	if haski then
+	if haski and Duel.SelectYesNo(tp,aux.Stringid(id,1)) then
 		Duel.Draw(tp,1,REASON_EFFECT)
 		flag=true
 	end
-	if hasli and Duel.IsExistingMatchingCard(aux.TRUE,tp,LOCATION_ONFIELD,LOCATION_ONFIELD,1,aux.ExceptThisCard(e)) then
+	if hasli and Duel.SelectYesNo(tp,aux.Stringid(id,2)) then
 		Duel.Hint(HINT_SELECTMSG,tp,HINTMSG_DESTROY)
 		local g=Duel.SelectMatchingCard(tp,aux.TRUE,tp,LOCATION_ONFIELD,LOCATION_ONFIELD,1,1,aux.ExceptThisCard(e))
 		if #g>0 then

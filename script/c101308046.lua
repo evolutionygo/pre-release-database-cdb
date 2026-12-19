@@ -1,7 +1,7 @@
---邪恶★双子 消防战车
+--Evil★Twins キスキル・リィラ・リリートゥ
 local s,id,o=GetID()
 function s.initial_effect(c)
-	aux.AddLinkProcedure(c,nil,2,2,s.lcheck)
+	aux.AddLinkProcedure(c,nil,2,99,s.lcheck)
 	c:EnableReviveLimit()
 	--set
 	local e1=Effect.CreateEffect(c)
@@ -56,7 +56,7 @@ function s.rmfilter(c)
 	return c:IsSetCard(0x2151) and c:IsAbleToRemoveAsCost()
 end
 function s.spfilter(c,e,tp,rc)
-	return c:IsSetCard(0x2151) and c:IsType(TYPE_MONSTER)
+	return c:IsSetCard(0x2151) and c:IsAllTypes(TYPE_LINK+TYPE_MONSTER)
 		and not (c:IsLink(4) and c:IsAttribute(ATTRIBUTE_DARK))
 		and c:IsCanBeSpecialSummoned(e,0,tp,false,false)
 		and Duel.GetLocationCountFromEx(tp,tp,rc,c)>0
