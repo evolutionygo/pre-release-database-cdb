@@ -43,7 +43,7 @@ function s.checkrm(c)
 end
 function s.operation(e,tp,eg,ep,ev,re,r,rp)
 	local c=e:GetHandler()
-	if not (c:IsRelateToChain() and c:IsType(TYPE_XYZ) and c:IsFaceup()) then return end
+	if not (c:IsRelateToChain() and c:IsType(TYPE_XYZ) and not c:IsImmuneToEffect(e)) then return end
 	local hct=Duel.GetMatchingGroupCount(Card.IsCanOverlay,tp,LOCATION_HAND,0,nil)
 	local dct=Duel.GetFieldGroupCount(tp,LOCATION_DECK,0)
 	if hct+dct<2 then return end
@@ -71,9 +71,9 @@ function s.operation(e,tp,eg,ep,ev,re,r,rp)
 	end
 	if sg:GetCount()~=2 then return end
 	if not c:CheckRemoveOverlayCard(tp,1,REASON_EFFECT) then return end
-	local b1=s.checklv7(c)
+	local b1=s.checklv7(c) and c:IsFaceup()
 	local b2=s.checksame(c)
-	local b3=s.checkrm(c)
+	local b3=s.checkrm(c) and c:IsFaceup()
 	if not (b1 or b2 or b3) then return end
 	if not Duel.SelectYesNo(tp,aux.Stringid(id,2)) then return end
 	local op=aux.SelectFromOptions(tp,
