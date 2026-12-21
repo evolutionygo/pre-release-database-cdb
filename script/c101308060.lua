@@ -27,19 +27,23 @@ function s.filter2(c,e,tp,m,f,chkf)
 		and c:IsCanBeSpecialSummoned(e,SUMMON_TYPE_FUSION,tp,false,false) and c:CheckFusionMaterial(m,nil,chkf)
 end
 function s.fuscheck(e,tp)
-	local chkf=tp
-	local mg1=Duel.GetMatchingGroup(s.filter1,tp,LOCATION_GRAVE,0,nil,e)
-	local res=Duel.IsExistingMatchingCard(s.filter2,tp,LOCATION_EXTRA,0,1,nil,e,tp,mg1,nil,chkf)
-	if not res then
-		local ce=Duel.GetChainMaterial(tp)
-		if ce~=nil then
-			local fgroup=ce:GetTarget()
-			local mg2=fgroup(ce,e,tp)
-			local mf=ce:GetValue()
-			res=Duel.IsExistingMatchingCard(s.filter2,tp,LOCATION_EXTRA,0,1,nil,e,tp,mg2,mf,chkf)
+	if FusionSpell then
+		return s.fs_fusion_effect(e:GetHandler()):GetTarget()(e,tp,nil,0,0,nil,0,0,0)
+	else
+		local chkf=tp
+		local mg1=Duel.GetMatchingGroup(s.filter1,tp,LOCATION_GRAVE,0,nil,e)
+		local res=Duel.IsExistingMatchingCard(s.filter2,tp,LOCATION_EXTRA,0,1,nil,e,tp,mg1,nil,chkf)
+		if not res then
+			local ce=Duel.GetChainMaterial(tp)
+			if ce~=nil then
+				local fgroup=ce:GetTarget()
+				local mg2=fgroup(ce,e,tp)
+				local mf=ce:GetValue()
+				res=Duel.IsExistingMatchingCard(s.filter2,tp,LOCATION_EXTRA,0,1,nil,e,tp,mg2,mf,chkf)
+			end
 		end
+		return res
 	end
-	return res
 end
 function s.cost(e,tp,eg,ep,ev,re,r,rp,chk)
 	local b1=Duel.CheckReleaseGroup(tp,s.recfilter,1,nil)
@@ -71,11 +75,11 @@ function s.target(e,tp,eg,ep,ev,re,r,rp,chk)
 	end
 	if op==1 then
 		if e:IsCostChecked() then
-			e:SetCategory(CATEGORY_RECOVER+CATEGORY_SPECIAL_SUMMON+CATEGORY_GRAVE_ACTION)
+			e:SetCategory(CATEGORY_RECOVER+CATEGORY_SPECIAL_SUMMON+CATEGORY_GRAVE_ACTION+CATEGORY_GRAVE_SPSUMMON)
 		end
 		Duel.SetTargetPlayer(tp)
 		Duel.SetTargetParam(rec)
-		Duel.SetOperationInfo(0,CATEGORY_SPECIAL_SUMMON,nil,1,tp,LOCATION_GRAVE)
+		Duel.SetOperationInfo(0,CATEGORY_RECOVER,nil,0,tp,rec)
 	elseif op==2 then
 		if e:IsCostChecked() then
 			e:SetCategory(CATEGORY_SPECIAL_SUMMON+CATEGORY_FUSION_SUMMON+CATEGORY_TODECK+CATEGORY_GRAVE_ACTION)
@@ -112,50 +116,54 @@ function s.activate(e,tp,eg,ep,ev,re,r,rp)
 			Duel.SpecialSummonComplete()
 		end
 	elseif op==2 then
-		local chkf=tp
-		local mg1=Duel.GetMatchingGroup(aux.NecroValleyFilter(s.filter1),tp,LOCATION_GRAVE,0,nil,e)
-		local sg1=Duel.GetMatchingGroup(s.filter2,tp,LOCATION_EXTRA,0,nil,e,tp,mg1,nil,chkf)
-		local mg3=nil
-		local sg2=nil
-		local ce=Duel.GetChainMaterial(tp)
-		if ce~=nil then
-			local fgroup=ce:GetTarget()
-			mg3=fgroup(ce,e,tp)
-			local mf=ce:GetValue()
-			sg2=Duel.GetMatchingGroup(s.filter2,tp,LOCATION_EXTRA,0,nil,e,tp,mg3,mf,chkf)
-		end
-		if sg1:GetCount()>0 or (sg2~=nil and sg2:GetCount()>0) then
-			local sg=sg1:Clone()
-			if sg2 then sg:Merge(sg2) end
-			Duel.Hint(HINT_SELECTMSG,tp,HINTMSG_SPSUMMON)
-			local tg=sg:Select(tp,1,1,nil)
-			local tc=tg:GetFirst()
-			if sg1:IsContains(tc) and (sg2==nil or not sg2:IsContains(tc) or ce and not Duel.SelectYesNo(tp,ce:GetDescription())) then
-				local mat1=Duel.SelectFusionMaterial(tp,tc,mg1,nil,chkf)
-				tc:SetMaterial(mat1)
-				Duel.HintSelection(mat1)
-				Duel.SendtoDeck(mat1,nil,SEQ_DECKSHUFFLE,REASON_EFFECT+REASON_MATERIAL+REASON_FUSION)
-				Duel.BreakEffect()
-				Duel.SpecialSummon(tc,SUMMON_TYPE_FUSION,tp,tp,false,false,POS_FACEUP)
-			elseif ce then
-				local mat2=Duel.SelectFusionMaterial(tp,tc,mg3,nil,chkf)
-				local fop=ce:GetOperation()
-				fop(ce,e,tp,tc,mat2)
+		if FusionSpell then
+			s.fs_fusion_effect(e:GetHandler()):GetOperation()(e,tp,eg,ep,ev,re,r,rp)
+		else
+			local chkf=tp
+			local mg1=Duel.GetMatchingGroup(aux.NecroValleyFilter(s.filter1),tp,LOCATION_GRAVE,0,nil,e)
+			local sg1=Duel.GetMatchingGroup(s.filter2,tp,LOCATION_EXTRA,0,nil,e,tp,mg1,nil,chkf)
+			local mg3=nil
+			local sg2=nil
+			local ce=Duel.GetChainMaterial(tp)
+			if ce~=nil then
+				local fgroup=ce:GetTarget()
+				mg3=fgroup(ce,e,tp)
+				local mf=ce:GetValue()
+				sg2=Duel.GetMatchingGroup(s.filter2,tp,LOCATION_EXTRA,0,nil,e,tp,mg3,mf,chkf)
 			end
-			tc:CompleteProcedure()
-			if tc:IsLocation(LOCATION_MZONE) then
-				local fid=e:GetHandler():GetFieldID()
-				tc:RegisterFlagEffect(id,RESET_EVENT+RESETS_STANDARD,0,1,fid)
-				local e1=Effect.CreateEffect(e:GetHandler())
-				e1:SetType(EFFECT_TYPE_FIELD+EFFECT_TYPE_CONTINUOUS)
-				e1:SetCode(EVENT_PHASE+PHASE_END)
-				e1:SetCountLimit(1)
-				e1:SetProperty(EFFECT_FLAG_IGNORE_IMMUNE)
-				e1:SetLabel(fid)
-				e1:SetLabelObject(tc)
-				e1:SetCondition(s.tgcon)
-				e1:SetOperation(s.tgop)
-				Duel.RegisterEffect(e1,tp)
+			if sg1:GetCount()>0 or (sg2~=nil and sg2:GetCount()>0) then
+				local sg=sg1:Clone()
+				if sg2 then sg:Merge(sg2) end
+				Duel.Hint(HINT_SELECTMSG,tp,HINTMSG_SPSUMMON)
+				local tg=sg:Select(tp,1,1,nil)
+				local tc=tg:GetFirst()
+				if sg1:IsContains(tc) and (sg2==nil or not sg2:IsContains(tc) or ce and not Duel.SelectYesNo(tp,ce:GetDescription())) then
+					local mat1=Duel.SelectFusionMaterial(tp,tc,mg1,nil,chkf)
+					tc:SetMaterial(mat1)
+					Duel.HintSelection(mat1)
+					Duel.SendtoDeck(mat1,nil,SEQ_DECKSHUFFLE,REASON_EFFECT+REASON_MATERIAL+REASON_FUSION)
+					Duel.BreakEffect()
+					Duel.SpecialSummon(tc,SUMMON_TYPE_FUSION,tp,tp,false,false,POS_FACEUP)
+				elseif ce then
+					local mat2=Duel.SelectFusionMaterial(tp,tc,mg3,nil,chkf)
+					local fop=ce:GetOperation()
+					fop(ce,e,tp,tc,mat2)
+				end
+				tc:CompleteProcedure()
+				if tc:IsLocation(LOCATION_MZONE) then
+					local fid=e:GetHandler():GetFieldID()
+					tc:RegisterFlagEffect(id,RESET_EVENT+RESETS_STANDARD,0,1,fid)
+					local e1=Effect.CreateEffect(e:GetHandler())
+					e1:SetType(EFFECT_TYPE_FIELD+EFFECT_TYPE_CONTINUOUS)
+					e1:SetCode(EVENT_PHASE+PHASE_END)
+					e1:SetCountLimit(1)
+					e1:SetProperty(EFFECT_FLAG_IGNORE_IMMUNE)
+					e1:SetLabel(fid)
+					e1:SetLabelObject(tc)
+					e1:SetCondition(s.tgcon)
+					e1:SetOperation(s.tgop)
+					Duel.RegisterEffect(e1,tp)
+				end
 			end
 		end
 	end
@@ -169,4 +177,48 @@ function s.tgcon(e,tp,eg,ep,ev,re,r,rp)
 end
 function s.tgop(e,tp,eg,ep,ev,re,r,rp)
 	Duel.SendtoGrave(e:GetLabelObject(),REASON_EFFECT)
+end
+if FusionSpell then
+	--"自分の墓地のモンスターを融合素材としてデッキに戻し、「太陽神」融合モンスター１体を融合召喚する"
+	function s.fs_fusfilter(c)
+		return c:IsSetCard(0x1ef)
+	end
+	function s.fs_fusion_effect(c)
+		return FusionSpell.CreateSummonEffect(c,{
+			fusfilter=s.fs_fusfilter,
+			pre_select_mat_location=LOCATION_GRAVE,
+			mat_operation_code_map={
+				{ [LOCATION_DECK]=FusionSpell.FUSION_OPERATION_GRAVE },
+				{ [0xff]=FusionSpell.FUSION_OPERATION_SHUFFLE }
+			},
+			stage_x_operation=s.fs_stage_x_operation
+		})
+	end
+	--"この効果で特殊召喚したモンスターはエンドフェイズに墓地へ送られる"
+	function s.fs_stage_x_operation(e,tc,tp,stage)
+		if stage==FusionSpell.STAGE_AT_SUMMON_OPERATION_FINISH and tc:IsLocation(LOCATION_MZONE) then
+			local fid=e:GetHandler():GetFieldID()
+			tc:RegisterFlagEffect(id,RESET_EVENT+RESETS_STANDARD,0,1,fid)
+			local e1=Effect.CreateEffect(e:GetHandler())
+			e1:SetType(EFFECT_TYPE_FIELD+EFFECT_TYPE_CONTINUOUS)
+			e1:SetCode(EVENT_PHASE+PHASE_END)
+			e1:SetCountLimit(1)
+			e1:SetProperty(EFFECT_FLAG_IGNORE_IMMUNE)
+			e1:SetLabel(fid)
+			e1:SetLabelObject(tc)
+			e1:SetCondition(s.fs_tgcon)
+			e1:SetOperation(s.fs_tgop)
+			Duel.RegisterEffect(e1,tp)
+		end
+	end
+	function s.fs_tgcon(e,tp,eg,ep,ev,re,r,rp)
+		local tc=e:GetLabelObject()
+		if tc:GetFlagEffectLabel(id)~=e:GetLabel() then
+			e:Reset()
+			return false
+		else return true end
+	end
+	function s.fs_tgop(e,tp,eg,ep,ev,re,r,rp)
+		Duel.SendtoGrave(e:GetLabelObject(),REASON_EFFECT)
+	end
 end
