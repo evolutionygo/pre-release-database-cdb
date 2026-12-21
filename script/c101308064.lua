@@ -72,7 +72,7 @@ function s.target(e,tp,eg,ep,ev,re,r,rp,chk,chkc)
 			e:SetCategory(CATEGORY_TODECK+CATEGORY_DRAW)
 			Duel.RegisterFlagEffect(tp,id+o*2,RESET_PHASE+PHASE_END,0,1)
 			if e:IsHasType(EFFECT_TYPE_ACTIVATE) then
-				Duel.SetChainLimit(s.chlimit)
+				Duel.SetChainLimit(s.chlimit(g:GetFirst()))
 			end
 		end
 		e:SetProperty(EFFECT_FLAG_CARD_TARGET)
@@ -82,8 +82,10 @@ function s.target(e,tp,eg,ep,ev,re,r,rp,chk,chkc)
 		Duel.SetOperationInfo(0,CATEGORY_DRAW,nil,0,tp,1)
 	end
 end
-function s.chlimit(e,ep,tp)
-	return tp==ep
+function s.chlimit(c)
+	return function(e,lp,tp)
+		return e:GetHandler()~=c
+	end
 end
 function s.activate(e,tp,eg,ep,ev,re,r,rp)
 	local op=e:GetLabel()
