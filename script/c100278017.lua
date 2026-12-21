@@ -47,7 +47,7 @@ end
 function s.activate(e,tp,eg,ep,ev,re,r,rp)
 	local c=e:GetHandler()
 	local tc=Duel.GetFirstTarget()
-	if tc:IsRelateToChain() and tc:IsAttackPos() and Duel.ChangePosition(tc,POS_FACEUP_DEFENSE)>0 and tc:IsCanBeDisabledByEffect(e,true) then
+	if tc:IsRelateToChain() and tc:IsAttackPos() and Duel.ChangePosition(tc,POS_FACEUP_DEFENSE)>0 then
 		Duel.NegateRelatedChain(tc,RESET_TURN_SET)
 		local e1=Effect.CreateEffect(c)
 		e1:SetType(EFFECT_TYPE_SINGLE)
