@@ -92,7 +92,8 @@ function s.activate(e,tp,eg,ep,ev,re,r,rp)
 		Duel.Draw(p,d,REASON_EFFECT)
 	elseif op==2 then
 		local tc=Duel.GetFirstTarget()
-		if tc:IsRelateToChain() and tc:IsOnField() and Duel.SendtoDeck(tc,nil,SEQ_DECKBOTTOM,REASON_EFFECT)~=0 then
+		if tc:IsRelateToChain() and tc:IsOnField() and Duel.SendtoDeck(tc,nil,SEQ_DECKBOTTOM,REASON_EFFECT)~=0
+			and tc:IsLocation(LOCATION_DECK+LOCATION_EXTRA) then
 			Duel.Draw(tp,1,REASON_EFFECT)
 		end
 	end
