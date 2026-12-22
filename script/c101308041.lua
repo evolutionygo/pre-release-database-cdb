@@ -1,4 +1,4 @@
---盈彩月夜之天 西艾萝-开牌决胜
+--レイズ・ムーンの天 シエロ－ショーダウン
 local s,id,o=GetID()
 function s.initial_effect(c)
 	c:EnableReviveLimit()

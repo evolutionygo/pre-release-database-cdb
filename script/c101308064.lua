@@ -1,4 +1,4 @@
---盈彩月夜之闪烁
+--レイズ・ムーンの瞬き
 local s,id,o=GetID()
 function s.initial_effect(c)
 	--activate
