@@ -71,15 +71,15 @@ function s.target(e,tp,eg,ep,ev,re,r,rp,chk,chkc)
 		if e:IsCostChecked() then
 			e:SetCategory(CATEGORY_TODECK+CATEGORY_DRAW)
 			Duel.RegisterFlagEffect(tp,id+o*2,RESET_PHASE+PHASE_END,0,1)
-			if e:IsHasType(EFFECT_TYPE_ACTIVATE) then
-				Duel.SetChainLimit(s.chlimit(g:GetFirst()))
-			end
 		end
 		e:SetProperty(EFFECT_FLAG_CARD_TARGET)
 		Duel.Hint(HINT_SELECTMSG,tp,HINTMSG_TODECK)
 		local g=Duel.SelectTarget(tp,s.tdfilter,tp,0,LOCATION_ONFIELD,1,1,nil)
 		Duel.SetOperationInfo(0,CATEGORY_TODECK,g,1,0,0)
 		Duel.SetOperationInfo(0,CATEGORY_DRAW,nil,0,tp,1)
+		if e:IsCostChecked() and  e:IsHasType(EFFECT_TYPE_ACTIVATE) then
+			Duel.SetChainLimit(s.chlimit(g:GetFirst()))
+		end
 	end
 end
 function s.chlimit(c)
