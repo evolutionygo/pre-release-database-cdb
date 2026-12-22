@@ -41,7 +41,6 @@ function s.target(e,tp,eg,ep,ev,re,r,rp,chk)
 	local a=Duel.GetAttacker()
 	local d=a:GetBattleTarget()
 	if chk==0 then return Duel.IsPlayerCanRemove(tp) and Duel.IsPlayerCanRemove(tp,a) and Duel.IsPlayerCanRemove(tp,d) end
-	e:SetLabelObject(d)
 	local c=e:GetHandler()
 	c:SetTurnCounter(0)
 	--destroy
@@ -73,123 +72,85 @@ function s.activate(e,tp,eg,ep,ev,re,r,rp)
 	local a=Duel.GetAttacker()
 	if not a then return end
 	local d=Duel.GetAttackTarget()
-	local g=Group.CreateGroup()
-	if a:IsRelateToBattle() then g:AddCard(a) end
-	if d and d:IsRelateToBattle() then g:AddCard(d) end
-	if g:GetCount()==0 then return end
-	g:KeepAlive()
+	local turn=Duel.GetTurnCount()
 	local ac=a:GetAttackAnnouncedCount()
 	local afid=a:GetRealFieldID()
 	local dfid=d and d:GetRealFieldID() or 0
-	--delete group
-	local ec=Effect.CreateEffect(c)
-	ec:SetType(EFFECT_TYPE_FIELD+EFFECT_TYPE_CONTINUOUS)
-	ec:SetCode(EVENT_ADJUST)
-	ec:SetProperty(EFFECT_FLAG_CANNOT_DISABLE)
-	ec:SetLabel(afid,0)
-	ec:SetLabelObject(g)
-	ec:SetOperation(s.rmclear)
-	ec:SetReset(RESET_PHASE+PHASE_END)
-	Duel.RegisterEffect(ec,tp)
+	local g=s.battlers(turn,ac,afid,dfid)
+	if g:GetCount()==0 then return end
 	--remove
+	--the return of a monster it banishes checks it: kept to the End Phase of the 4th turn from now, after the last return
 	local e1=Effect.CreateEffect(c)
 	e1:SetType(EFFECT_TYPE_FIELD+EFFECT_TYPE_CONTINUOUS)
 	e1:SetCode(EVENT_BATTLED)
-	e1:SetLabel(c:GetFieldID(),ac,afid,dfid)
-	e1:SetLabelObject(ec)
+	e1:SetLabel(c:GetFieldID(),turn,ac,afid,dfid)
+	e1:SetCondition(s.rmcon)
 	e1:SetOperation(s.rmop)
-	e1:SetReset(RESET_PHASE+PHASE_DAMAGE)
+	e1:SetReset(RESET_PHASE+PHASE_END,5)
 	Duel.RegisterEffect(e1,tp)
 	for tc in aux.Next(g) do
 		local e2=Effect.CreateEffect(c)
 		e2:SetType(EFFECT_TYPE_SINGLE)
 		e2:SetCode(EFFECT_INDESTRUCTABLE_BATTLE)
-		e2:SetLabel(ac,afid,dfid)
+		e2:SetLabel(turn,ac,afid,dfid)
 		e2:SetValue(s.indes)
 		e2:SetReset(RESET_EVENT+RESETS_STANDARD+RESET_PHASE+PHASE_DAMAGE)
 		tc:RegisterEffect(e2)
 	end
 end
-function s.indes(e,c)
-	local ac,afid,dfid=e:GetLabel()
+--whether the battle now is the one the turn, the attack count and the field ids name
+function s.isbattle(turn,ac,afid,dfid)
 	local a=Duel.GetAttacker()
 	local d=Duel.GetAttackTarget()
-	if not a or a:GetAttackAnnouncedCount()~=ac or a:GetRealFieldID()~=afid then return false end
-	if dfid~=0 then
-		if not d or d:GetRealFieldID()~=dfid then return false end
-	elseif d then
-		return false
-	end
-	local tc=e:GetHandler()
-	return tc==a or tc==d
+	if Duel.GetTurnCount()~=turn or not a or a:GetAttackAnnouncedCount()~=ac or a:GetRealFieldID()~=afid then return false end
+	if dfid==0 then return not d end
+	return d~=nil and d:GetRealFieldID()==dfid
 end
-function s.samebattler(c,g,fid)
-	if not c or not g:IsContains(c) then return false end
-	if c:IsOnField() then return c:GetRealFieldID()==fid end
-	return true
+--the monsters still in that battle; none in another
+function s.battlers(turn,ac,afid,dfid)
+	local g=Group.CreateGroup()
+	if not s.isbattle(turn,ac,afid,dfid) then return g end
+	local a=Duel.GetAttacker()
+	local d=Duel.GetAttackTarget()
+	if a:IsRelateToBattle() then g:AddCard(a) end
+	if d and d:IsRelateToBattle() then g:AddCard(d) end
+	return g
 end
-function s.release_battle_group(e)
-	local g=e:GetLabelObject()
-	e:SetLabelObject(nil)
-	if g then g:DeleteGroup() end
-	e:Reset()
+function s.indes(e,c)
+	return s.isbattle(e:GetLabel()) and e:GetHandler():IsRelateToBattle()
 end
-function s.rmclear(e,tp,eg,ep,ev,re,r,rp)
-	local afid,entered=e:GetLabel()
-	local ph=Duel.GetCurrentPhase()
-	if ph==PHASE_DAMAGE or ph==PHASE_DAMAGE_CAL then
-		if entered~=1 then
-			e:SetLabel(afid,1)
-		end
-		return
-	end
-	if entered~=1 then
-		local a=Duel.GetAttacker()
-		if a and a:IsOnField() and a:GetRealFieldID()==afid then
-			return
-		end
-	end
-	s.release_battle_group(e)
+function s.rmcon(e,tp,eg,ep,ev,re,r,rp)
+	local fid,turn,ac,afid,dfid=e:GetLabel()
+	if not s.isbattle(turn,ac,afid,dfid) then return false end
+	local a=Duel.GetAttacker()
+	local d=Duel.GetAttackTarget()
+	return a:IsRelateToBattle() or (d~=nil and d:IsRelateToBattle())
 end
 function s.rmop(e,tp,eg,ep,ev,re,r,rp)
-	local ec=e:GetLabelObject()
-	local g=ec and ec:GetLabelObject()
-	if not g then return end
-	local fid,ac,afid,dfid=e:GetLabel()
-	local a=Duel.GetAttacker()
-	local d=Duel.GetAttackTarget()
-	local attacker_same=s.samebattler(a,g,afid) and (not a:IsOnField() or a:GetAttackAnnouncedCount()==ac)
-	local defender_same=(dfid==0 and not d) or (dfid~=0 and s.samebattler(d,g,dfid))
-	if attacker_same and defender_same then
-		for rc in aux.Next(g) do
-			if (rc==a or rc==d) and rc:IsOnField() and rc:IsRelateToBattle()
-				and Duel.Remove(rc,0,REASON_EFFECT+REASON_TEMPORARY)~=0
-				and rc:IsLocation(LOCATION_REMOVED) then
-				rc:RegisterFlagEffect(id,RESET_EVENT+RESETS_STANDARD+RESET_PHASE+PHASE_END,EFFECT_FLAG_CLIENT_HINT,5,fid,aux.Stringid(id,4))
-				local rep=rc:GetPreviousControler()
-				local e1=Effect.CreateEffect(e:GetHandler())
-				e1:SetDescription(aux.Stringid(id,3))
-				e1:SetType(EFFECT_TYPE_FIELD+EFFECT_TYPE_CONTINUOUS)
-				e1:SetCode(EVENT_PHASE+PHASE_STANDBY)
-				e1:SetLabelObject(rc)
-				e1:SetCountLimit(1)
-				e1:SetCondition(s.retcon)
-				e1:SetOperation(s.retop)
-				if Duel.GetTurnPlayer()==rep then
-					e1:SetReset(RESET_PHASE+PHASE_STANDBY+RESET_SELF_TURN,3)
-					e1:SetLabel(Duel.GetTurnCount()+4,fid)
-				else
-					e1:SetReset(RESET_PHASE+PHASE_STANDBY+RESET_SELF_TURN,2)
-					e1:SetLabel(Duel.GetTurnCount()+3,fid)
-				end
-				Duel.RegisterEffect(e1,rep)
-			end
+	local fid,turn,ac,afid,dfid=e:GetLabel()
+	local g=s.battlers(turn,ac,afid,dfid)
+	if Duel.Remove(g,0,REASON_EFFECT+REASON_TEMPORARY)==0 then return end
+	local og=Duel.GetOperatedGroup():Filter(Card.IsLocation,nil,LOCATION_REMOVED)
+	for rc in aux.Next(og) do
+		rc:RegisterFlagEffect(id,RESET_EVENT+RESETS_STANDARD+RESET_PHASE+PHASE_END,EFFECT_FLAG_CLIENT_HINT,5,fid,aux.Stringid(id,4))
+		local rep=rc:GetPreviousControler()
+		local e1=Effect.CreateEffect(e:GetHandler())
+		e1:SetDescription(aux.Stringid(id,3))
+		e1:SetType(EFFECT_TYPE_FIELD+EFFECT_TYPE_CONTINUOUS)
+		e1:SetCode(EVENT_PHASE+PHASE_STANDBY)
+		e1:SetLabelObject(rc)
+		e1:SetCountLimit(1)
+		e1:SetCondition(s.retcon)
+		e1:SetOperation(s.retop)
+		if Duel.GetTurnPlayer()==rep then
+			e1:SetReset(RESET_PHASE+PHASE_STANDBY+RESET_SELF_TURN,3)
+			e1:SetLabel(Duel.GetTurnCount()+4,fid)
+		else
+			e1:SetReset(RESET_PHASE+PHASE_STANDBY+RESET_SELF_TURN,2)
+			e1:SetLabel(Duel.GetTurnCount()+3,fid)
 		end
+		Duel.RegisterEffect(e1,rep)
 	end
-	ec:SetLabelObject(nil)
-	ec:Reset()
-	g:DeleteGroup()
-	e:SetLabelObject(nil)
 end
 function s.retcon(e,tp,eg,ep,ev,re,r,rp)
 	local dt,fid=e:GetLabel()
