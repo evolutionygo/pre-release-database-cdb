@@ -15,7 +15,11 @@ function c93369354.initial_effect(c)
 	--synchro custom
 	local e2=Effect.CreateEffect(c)
 	e2:SetType(EFFECT_TYPE_SINGLE)
-	e2:SetCode(EFFECT_TUNER_MATERIAL_LIMIT)
+	if Synchro then
+		e2:SetCode(EFFECT_SYNCHRO_OTHERS_MUST_BE)
+	else
+		e2:SetCode(EFFECT_TUNER_MATERIAL_LIMIT)
+	end
 	e2:SetProperty(EFFECT_FLAG_CANNOT_DISABLE+EFFECT_FLAG_UNCOPYABLE)
 	e2:SetTarget(c93369354.synlimit)
 	c:RegisterEffect(e2)
