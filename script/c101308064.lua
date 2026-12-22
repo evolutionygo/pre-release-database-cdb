@@ -77,7 +77,7 @@ function s.target(e,tp,eg,ep,ev,re,r,rp,chk,chkc)
 		local g=Duel.SelectTarget(tp,s.tdfilter,tp,0,LOCATION_ONFIELD,1,1,nil)
 		Duel.SetOperationInfo(0,CATEGORY_TODECK,g,1,0,0)
 		Duel.SetOperationInfo(0,CATEGORY_DRAW,nil,0,tp,1)
-		if e:IsCostChecked() and  e:IsHasType(EFFECT_TYPE_ACTIVATE) then
+		if e:IsCostChecked() and e:IsHasType(EFFECT_TYPE_ACTIVATE) then
 			Duel.SetChainLimit(s.chlimit(g:GetFirst()))
 		end
 	end
