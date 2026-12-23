@@ -1,4 +1,4 @@
---解カレシ異解Δノ門
+--解カレシ異解△ノ門
 local s,id,o=GetID()
 function s.initial_effect(c)
 	--link summon

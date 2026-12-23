@@ -1,4 +1,4 @@
---異解Δ聖戦
+--異解△聖戦
 local s,id,o=GetID()
 function s.initial_effect(c)
 	--Activate
@@ -52,7 +52,7 @@ function s.tdop(e,tp,eg,ep,ev,re,r,rp)
 	local att=Duel.AnnounceAttribute(1-tp,1,ATTRIBUTE_ALL&~ATTRIBUTE_DIVINE)
 	e:SetLabel(att)
 	local g=Duel.GetMatchingGroup(s.tdfilter,tp,LOCATION_REMOVED,0,nil,att)
-	if #g>0 then
+	if #g>0 and Duel.SelectYesNo(tp,aux.Stringid(id,3)) then
 		Duel.Hint(HINT_SELECTMSG,tp,HINTMSG_TODECK)
 		local sg=Duel.SelectMatchingCard(tp,s.tdfilter,tp,LOCATION_REMOVED,0,1,#g,nil,att)
 		if #sg>0 then
@@ -65,6 +65,7 @@ function s.tdop(e,tp,eg,ep,ev,re,r,rp)
 			if ct==0 then
 				s.atkop(e,tp,eg,ep,ev,re,r,rp)
 			else
+				Duel.BreakEffect()
 				Duel.Draw(tp,ct,REASON_EFFECT)
 			end
 		end
@@ -81,7 +82,7 @@ function s.atkop(e,tp,eg,ep,ev,re,r,rp)
 		e1:SetCode(EFFECT_UPDATE_ATTACK)
 		e1:SetProperty(EFFECT_FLAG_CANNOT_DISABLE)
 		e1:SetValue(500)
-		e1:SetReset(RESET_EVENT+RESETS_STANDARD+RESET_PHASE+PHASE_END)
+		e1:SetReset(RESET_EVENT+RESETS_STANDARD)
 		tc:RegisterEffect(e1)
 		local e2=e1:Clone()
 		e2:SetCode(EFFECT_UPDATE_DEFENSE)
