@@ -71,7 +71,7 @@ function s.drcon(e,tp,eg,ep,ev,re,r,rp)
 	return eg:IsExists(s.cfilter,1,nil,tp)
 end
 function s.drchkfilter(c,tp)
-	return Duel.IsExistingMatchingCard(s.otherfilter,tp,LOCATION_MZONE+LOCATION_GRAVE,0,1,c,c)
+	return s.cfilter(c,tp) and Duel.IsExistingMatchingCard(s.otherfilter,tp,LOCATION_MZONE+LOCATION_GRAVE,0,1,c,c)
 end
 function s.drtg(e,tp,eg,ep,ev,re,r,rp,chk)
 	if chk==0 then return Duel.IsPlayerCanDraw(tp,2) and eg:IsExists(s.drchkfilter,1,nil,tp) end
