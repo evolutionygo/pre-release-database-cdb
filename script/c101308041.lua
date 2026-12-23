@@ -50,7 +50,7 @@ function s.operation(e,tp,eg,ep,ev,re,r,rp)
 	local minh=math.max(0,2-dct)
 	local maxh=math.min(2,hct)
 	local sg=Group.CreateGroup()
-	if maxh>0 and Duel.SelectYesNo(tp,aux.Stringid(id,1)) then
+	if maxh>0 and (minh>0 or Duel.SelectYesNo(tp,aux.Stringid(id,1))) then
 		Duel.Hint(HINT_SELECTMSG,tp,HINTMSG_XMATERIAL)
 		sg=Duel.SelectMatchingCard(tp,Card.IsCanOverlay,tp,LOCATION_HAND,0,minh,maxh,nil)
 	end
@@ -108,7 +108,7 @@ function s.operation(e,tp,eg,ep,ev,re,r,rp)
 	elseif op==3 then
 		local e1=Effect.CreateEffect(c)
 		e1:SetType(EFFECT_TYPE_SINGLE)
-		e1:SetCode(EFFECT_SET_ATTACK)
+		e1:SetCode(EFFECT_SET_ATTACK_FINAL)
 		e1:SetValue(5000)
 		e1:SetReset(RESET_EVENT+RESETS_STANDARD+RESET_PHASE+PHASE_END+RESET_DISABLE)
 		c:RegisterEffect(e1)
