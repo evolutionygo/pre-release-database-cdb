@@ -94,6 +94,11 @@ function s.limop(e,tp,eg,ep,ev,re,r,rp)
 	e3:SetLabelObject(e1)
 	e3:SetOperation(s.resetop)
 	Duel.RegisterEffect(e3,tp)
+	--a link whose activation was negated does not raise this
+	local e4=e3:Clone()
+	e4:SetCode(EVENT_CHAIN_SOLVING)
+	e4:SetLabelObject(e1)
+	Duel.RegisterEffect(e4,tp)
 end
 function s.sucfilter(c,tp)
 	return c:IsFaceup() and c:IsSummonPlayer(tp) and c:IsRace(RACE_MACHINE)
@@ -103,7 +108,7 @@ function s.sucop(e,tp,eg,ep,ev,re,r,rp)
 	if not eg:IsExists(s.sucfilter,1,nil,tp) then return end
 	if Duel.GetCurrentChain()==0 then
 		Duel.SetChainLimitTillChainEnd(s.chainlm)
-	elseif Duel.GetCurrentChain()==1 then
+	else
 		e:SetLabel(1)
 	end
 end
