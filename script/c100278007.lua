@@ -81,8 +81,11 @@ end
 function s.damtg(e,c)
 	return s.damfilter(c)
 end
+function s.damresetfilter(c,tp)
+	return c:IsControler(tp) and s.damfilter(c)
+end
 function s.damreset(e,tp,eg,ep,ev,re,r,rp)
-	if ep~=tp and eg:IsExists(s.damfilter,1,nil) then
+	if ep~=tp and eg:IsExists(s.damresetfilter,1,nil,tp) then
 		e:GetLabelObject():Reset()
 		e:Reset()
 	end
