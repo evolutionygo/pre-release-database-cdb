@@ -9,11 +9,14 @@ stages:
 variables:
   GIT_DEPTH: "1"
 
+default:
+  image: git-registry.moenext.com/mycard/docker-runner-base:master-x86
+
 fail_if_banned_files:
   stage: prepare
   dependencies: []
   tags:
-    - linux
+    - docker
   script: |
     banned_files=(script/procedure.lua script/utility.lua script/constant.lua)
     for file in "${banned_files[@]}"; do
@@ -27,7 +30,7 @@ merge_databases:
   stage: prepare
   dependencies: []
   tags:
-    - linux
+    - docker
   script:
     - apt update --allow-insecure-repositories && apt -y install sqlite3
     - ls -1 *.cdb | sed -e '/test-update.*\.cdb$/d' -e '/script-fix.*\.cdb$/d' | xargs -I '{}' sqlite3 '{}' .dump | sqlite3 test-release.cdb || true
@@ -43,7 +46,7 @@ merge_databases:
   stage: prepare
   dependencies: []
   tags:
-    - linux
+    - docker
   variables:
     YGOPRO_SCRIPTS_888_BRANCH: master
   script:
@@ -68,7 +71,7 @@ npm_ci:
   stage: prepare
   dependencies: []
   tags:
-    - linux
+    - docker
   script:
     - npm ci
   artifacts:
@@ -81,7 +84,7 @@ strip_rc_databases:
     - merge_databases
     - npm_ci
   tags:
-    - linux
+    - docker
   script:
     - ./node_modules/.bin/ts-node scripts/strip-rc-databases.ts test-release.cdb test-update.cdb
   artifacts:
@@ -93,7 +96,7 @@ strip_rc_databases:
   stage: prepare
   dependencies: []
   tags:
-    - linux
+    - docker
   variables:
     YGOPRO_SCRIPTS_888_BRANCH: master
   script:
@@ -153,7 +156,7 @@ prepare_server_lflist:
   stage: prepare
   dependencies: []
   tags:
-    - linux
+    - docker
   script:
     - mkdir dist
     - git clone --depth=1 --branch=server https://code.moenext.com/mycard/ygopro.git ygopro-server
@@ -173,7 +176,7 @@ prepare_wasm_bin:
   stage: prepare
   dependencies: []
   tags:
-    - linux
+    - docker
   image: git-registry.moenext.com/mycard/docker-ygopro-builder:debian12
   script:
     - emcc --version
@@ -212,7 +215,7 @@ prepare_wasm_bin:
   dependencies:
     - merge_databases
   tags:
-    - linux
+    - docker
   image: git-registry.moenext.com/mycard/ygopro-cdb-descgen:master-x86
   variables:
     YGOPRO_PIC_URL_PREFIX: 'https://cdntx.moecube.com/ygopro-super-pre/data/pics/'
@@ -249,7 +252,7 @@ pre_release_code2name:
   dependencies:
     - npm_ci
   tags:
-    - linux
+    - docker
   script:
     - npm run generate:pre-release-code2name
   artifacts:
@@ -261,7 +264,7 @@ pre_release_code2name:
 #   dependencies:
 #     - add_script_diff
 #   tags:
-#     - linux
+#     - docker
 #   image: git-registry.moenext.com/nanahira/srvpro:lite
 #   script:
 #     - apt update && apt -y install sqlite3
@@ -283,7 +286,7 @@ jest_master:
     - prepare_wasm_bin
     - npm_ci
   tags:
-    - linux
+    - docker
   script:
     - npm run test
 
@@ -294,7 +297,7 @@ jest_no_mc:
     - prepare_wasm_bin
     - npm_ci
   tags:
-    - linux
+    - docker
   script:
     - npm run test
 
@@ -306,7 +309,7 @@ neos:
   dependencies:
     - merge_databases
   tags: 
-    - linux
+    - docker
   script:
     - apt update && apt -y install sqlite3
     - mkdir neos
@@ -332,7 +335,7 @@ pack:
     - json2
     - pre_release_code2name
   tags: 
-    - linux
+    - docker
   script:
     - mkdir -p data archive
     - mv test-release.cdb data/
@@ -378,7 +381,7 @@ server:
     - merge_databases
     - add_script_diff_no_mc
   tags: 
-    - linux
+    - docker
   script:
     - mkdir server-dist
     - mv test-release.cdb server-dist
@@ -421,7 +424,7 @@ server_rc:
   dependencies:
     - pack
   tags: 
-    - linux
+    - docker
   script:
     - &minio_sync aws s3 --endpoint=https://minio.moenext.com:9000 sync $uploadDir/ s3://mycard/ygopro-super-pre/$uploadDir
 
@@ -446,7 +449,7 @@ upload_archive:
 warm_edges:
   stage: warm
   tags:
-    - linux
+    - docker
   dependencies: []
   allow_failure: true
   timeout: 10 minutes
@@ -501,7 +504,7 @@ deploy:
     - pack
     - prepare_server_lflist
   tags: 
-    - linux
+    - docker
   variables:
     username: $MYCARD_USERNAME
     password: $MYCARD_PASSWORD
@@ -522,7 +525,7 @@ deploy:
 .deploy_to_server:
   stage: deploy
   tags:
-    - linux
+    - docker
   # One deploy per target at a time, and an older pipeline never overwrites a newer one's deploy:
   # with an environment, GitLab drops outdated deployment jobs ("Prevent outdated deployment jobs").
   resource_group: $CI_JOB_NAME
