@@ -100,38 +100,10 @@ strip_rc_databases:
   variables:
     YGOPRO_SCRIPTS_888_BRANCH: master
   script:
-    - ./scripts/prepare-ygopro-scripts-888.sh ygopro-scripts-888 "$YGOPRO_SCRIPTS_888_BRANCH"
-    - cd ygopro-scripts-888
-    - git remote add stable https://github.com/mycard/ygopro-scripts
-    - git fetch stable refs/heads/master
-    # now FETCH_HEAD is the commit of stable/master
-    - |
-      copy_out() {
-        target=../script/$1
-        if [ -f "$target" ]; then
-          echo "File $target already exists, skipping copy."
-        elif [ -f "$1" ]; then
-          echo "Copying $1 to $target"
-          cp "$1" ../script/
-        else
-          echo "File $1 not found, skipping."
-        fi
-      }
-      for file in $(git diff --name-only --diff-filter=A FETCH_HEAD -- '*.lua'); do
-        copy_out "$file"
-      done
-      for file in $(git diff --name-only --diff-filter=M FETCH_HEAD -- '*.lua'); do
-        if [ -f "$file" ]; then
-          current_time=$(git log -1 --format="%ct" HEAD -- "$file")
-          stable_time=$(git log -1 --format="%ct" FETCH_HEAD -- "$file")
-          if [ -n "$current_time" ] && [ -n "$current_time" ] && [ "$current_time" -lt "$stable_time" ]; then
-            echo "File $file is older than stable/master, skipping copy."
-          else
-            copy_out "$file"
-          fi
-        fi
-      done
-    - cd ..
+    - ./scripts/prepare-ygopro-scripts-888.sh ygopro-scripts-888 "$YGOPRO_SCRIPTS_888_BRANCH" 1
+    # The servers get every script of ygopro-scripts-888; a script of this repository is used instead of 888's
+    - cp script/*.lua ygopro-scripts-888/
+    - cp ygopro-scripts-888/*.lua script/
   artifacts:
     paths:
       - script
