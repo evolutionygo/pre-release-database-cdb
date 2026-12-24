@@ -104,7 +104,6 @@ function s.spop(e,tp,eg,ep,ev,re,r,rp)
 		tc:RegisterEffect(e1,true)
 		Duel.SpecialSummonComplete()
 		if rc:IsRelateToChain(ev) and rc:IsOnField() and rc:IsType(TYPE_MONSTER) and rc:IsControler(1-tp) then
-			Duel.BreakEffect()
 			Duel.SendtoHand(rc,nil,REASON_EFFECT)
 		end
 	end
