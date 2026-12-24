@@ -27,7 +27,7 @@ function s.chkfilter(c)
 	return c:IsFaceupEx() and c:IsAllCardTypes(TYPE_NORMAL+TYPE_MONSTER)
 end
 function s.thfilter(c,tp)
-	return (c:IsSetCard(0x1eb) and c:IsControler(tp) or c:IsControler(1-tp))
+	return (c:IsSetCard(0x1eb) and c:IsControler(tp) and c:IsFaceup() or c:IsControler(1-tp))
 		and (c:IsAbleToHand() or c:IsAbleToExtra())
 end
 function s.thtg(e,tp,eg,ep,ev,re,r,rp,chk)
