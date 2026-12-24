@@ -58,9 +58,9 @@ function s.spop(e,tp,eg,ep,ev,re,r,rp)
 	tc:SetMaterial(nil)
 	if Duel.SpecialSummonStep(tc,SUMMON_TYPE_SYNCHRO,tp,tp,false,false,POS_FACEUP) then
 		s.regdam(e,tp,tc)
+		Duel.SpecialSummonComplete()
+		tc:CompleteProcedure()
 	end
-	Duel.SpecialSummonComplete()
-	tc:CompleteProcedure()
 end
 function s.damcon(e)
 	return e:GetLabelObject():GetFlagEffectLabel(id)==e:GetLabel()
