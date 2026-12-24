@@ -50,14 +50,17 @@ function s.thop(e,tp,eg,ep,ev,re,r,rp)
 		Duel.ConfirmCards(1-tp,sc)
 		Duel.ShuffleHand(tp)
 		chkh=1
+	elseif sc:IsLocation(LOCATION_DECK) then
+		Duel.ConfirmCards(1-tp,sc)
+		Duel.ShuffleDeck(tp)
 	else
 		Duel.HintSelection(g)
 	end
 	Duel.Hint(HINT_SELECTMSG,tp,HINTMSG_RTOHAND)
 	local rg=Duel.SelectMatchingCard(tp,s.thfilter,tp,LOCATION_ONFIELD,LOCATION_ONFIELD,1,1,nil,tp)
 	if rg then
-		Duel.HintSelection(rg)
 		Duel.BreakEffect()
+		Duel.HintSelection(rg)
 		Duel.SendtoHand(rg,nil,REASON_EFFECT)
 		if rg:IsExists(Card.IsLocation,1,nil,LOCATION_HAND+LOCATION_EXTRA) and chkh==1
 			and Duel.IsExistingMatchingCard(Card.IsAbleToHand,tp,0,LOCATION_ONFIELD,1,nil)
@@ -66,6 +69,7 @@ function s.thop(e,tp,eg,ep,ev,re,r,rp)
 			local tg2=Duel.SelectMatchingCard(tp,Card.IsAbleToHand,tp,0,LOCATION_ONFIELD,1,1,nil)
 			if tg2 then
 				Duel.BreakEffect()
+				Duel.HintSelection(tg2)
 				Duel.SendtoHand(tg2,nil,REASON_EFFECT)
 			end
 		end
