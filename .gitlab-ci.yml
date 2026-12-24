@@ -9,6 +9,12 @@ stages:
 variables:
   GIT_DEPTH: "1"
 
+# The job release-2339's template: where the deployers are, their keys.
+include:
+  - project: mycard/ygopro-deploy-ci
+    ref: master
+    file: ci/deploy.yml
+
 default:
   image: git-registry.moenext.com/mycard/docker-runner-base:master-x86
 
@@ -563,3 +569,19 @@ deploy_to_koishi_clear:
     - server_clear
   variables:
     SERVER_PATH: ~/ygopro-super-pre-clear/expansions
+
+# The commit as the super-pre card set of the server 2339 (ygopro-deploy, its
+# stage ygo-2339): the deployer takes the files .cardset names, tries them on
+# the smoke test's rooms, then new rooms take them; running rooms keep theirs.
+# Only a commit whose tests passed with 888's no-mc, the scripts 2339 runs. No
+# secret: GitLab gives the job an ID token, which the deployer checks. Its
+# failure fails nothing else: the other jobs run as they did without it.
+release-2339:
+  extends: .ygopro-deploy
+  needs: [fail_if_banned_files, jest_no_mc]
+  dependencies: []
+  allow_failure: true
+  environment:
+    name: ygo-2339
+  rules:
+    - if: '$CI_COMMIT_BRANCH == "master"'
