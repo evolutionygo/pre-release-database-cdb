@@ -88,8 +88,8 @@ function c60600126.thtg(e,tp,eg,ep,ev,re,r,rp,chk)
 end
 function c60600126.thop(e,tp,eg,ep,ev,re,r,rp)
 	local c=e:GetHandler()
-	if c:IsRelateToEffect(e) then
-		Duel.SendtoHand(c,nil,REASON_EFFECT)
+	if c:IsRelateToEffect(e) and Duel.SendtoHand(c,nil,REASON_EFFECT)>0 and c:IsLocation(LOCATION_HAND) then
+		Duel.ConfirmCards(1-tp,c)
 	end
 end
 function c60600126.thcon2(e,tp,eg,ep,ev,re,r,rp)
