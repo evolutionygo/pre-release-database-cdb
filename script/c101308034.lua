@@ -78,7 +78,6 @@ end
 function s.sptg(e,tp,eg,ep,ev,re,r,rp,chk)
 	local rc=re:GetHandler()
 	local att=s.getchainatt(rc,ev)
-	e:SetLabel(att)
 	if chk==0 then return Duel.IsExistingMatchingCard(s.spfilter,tp,LOCATION_EXTRA,0,1,nil,e,tp,att)
 		and rc:IsAbleToHand() and rc:IsOnField() end
 	Duel.SetOperationInfo(0,CATEGORY_SPECIAL_SUMMON,nil,1,tp,LOCATION_EXTRA)
