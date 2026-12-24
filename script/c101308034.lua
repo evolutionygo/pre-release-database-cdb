@@ -15,7 +15,7 @@ function s.initial_effect(c)
 	e1:SetDescription(aux.Stringid(id,0))
 	e1:SetCategory(CATEGORY_TOHAND)
 	e1:SetType(EFFECT_TYPE_IGNITION)
-	e1:SetProperty(EFFECT_FLAG_DELAY+EFFECT_FLAG_CARD_TARGET)
+	e1:SetProperty(EFFECT_FLAG_CARD_TARGET)
 	e1:SetRange(LOCATION_MZONE)
 	e1:SetCountLimit(1,id)
 	e1:SetTarget(s.thtg)
@@ -69,18 +69,24 @@ function s.spfilter(c,e,tp,att)
 	return c:IsType(TYPE_FUSION) and not c:IsType(TYPE_EFFECT) and c:IsAttribute(att)
 		and c:IsCanBeSpecialSummoned(e,0,tp,false,false) and Duel.GetLocationCountFromEx(tp,tp,nil,c)>0
 end
+function s.getchainatt(c,ev)
+	if c:IsRelateToChain(ev) then
+		return c:GetAttribute()
+	end
+	return Duel.GetChainInfo(ev,CHAININFO_TRIGGERING_ATTRIBUTE)
+end
 function s.sptg(e,tp,eg,ep,ev,re,r,rp,chk)
 	local rc=re:GetHandler()
-	local att=rc:GetAttribute()
+	local att=s.getchainatt(rc,ev)
 	e:SetLabel(att)
 	if chk==0 then return Duel.IsExistingMatchingCard(s.spfilter,tp,LOCATION_EXTRA,0,1,nil,e,tp,att)
-		and rc:IsAbleToHand() end
+		and rc:IsAbleToHand() and rc:IsOnField() end
 	Duel.SetOperationInfo(0,CATEGORY_SPECIAL_SUMMON,nil,1,tp,LOCATION_EXTRA)
-	Duel.SetOperationInfo(0,CATEGORY_TOHAND,rc,nil,0,0)
+	Duel.SetOperationInfo(0,CATEGORY_TOHAND,rc,1,0,0)
 end
 function s.spop(e,tp,eg,ep,ev,re,r,rp)
-	local att=e:GetLabel()
-	if Duel.GetLocationCount(tp,LOCATION_MZONE)<=0 then return end
+	local rc=re:GetHandler()
+	local att=s.getchainatt(rc,ev)
 	Duel.Hint(HINT_SELECTMSG,tp,HINTMSG_SPSUMMON)
 	local g=Duel.SelectMatchingCard(tp,s.spfilter,tp,LOCATION_EXTRA,0,1,1,nil,e,tp,att)
 	local tc=g:GetFirst()
@@ -93,11 +99,10 @@ function s.spop(e,tp,eg,ep,ev,re,r,rp)
 		e1:SetValue(TYPE_NORMAL)
 		e1:SetReset(RESET_EVENT+RESETS_STANDARD)
 		tc:RegisterEffect(e1,true)
-	end
-	Duel.SpecialSummonComplete()
-	local rc=re:GetHandler()
-	if rc:IsRelateToChain(ev) and rc:IsOnField() and rc:IsType(TYPE_MONSTER) and rc:IsControler(1-tp) then
-		Duel.BreakEffect()
-		Duel.SendtoHand(rc,nil,REASON_EFFECT)
+		Duel.SpecialSummonComplete()
+		if rc:IsRelateToChain(ev) and rc:IsOnField() and rc:IsType(TYPE_MONSTER) and rc:IsControler(1-tp) then
+			Duel.BreakEffect()
+			Duel.SendtoHand(rc,nil,REASON_EFFECT)
+		end
 	end
 end
