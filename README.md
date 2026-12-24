@@ -38,7 +38,7 @@ https://cdn02.moecube.com:444/ygopro-super-pre/versions/master/pre-release-code2
 - 地址 `mygo.superpre.pro` `mygo2.superpre.pro`
 - 超先行端口 `888`
   - 主程序，内核为 ygopro 正式版本
-  - 脚本为正式版本 + `ygopro-scripts-888` 的 `no-mc` 分支
+  - 脚本为 `ygopro-scripts-888` 的 `no-mc` 分支 + 本仓库的脚本
   - 有先行卡
 - 内核测试端口 `8888`
   - 主程序，内核，脚本均为各库 `develop` 分支
@@ -85,14 +85,14 @@ CI 会自动计算已经发售的卡，并把修正后的 RC 用 cdb 放入 `tir
 
 - （可选但建议）在 https://github.com/Fluorohydride/ygopro-scripts 提交相关的脚本 PR。
 - 把 PR 的分支合并到 https://code.moenext.com/mycard/ygopro-scripts-888 内。
-  - `master`：会进入 MyCard 服务器。
+  - `master`：会进入 MyCard 正式服。`no-mc` rebase 到 `master` 后，也会进入 888 服务器。
   - `no-mc`：不会进入 MyCard 服务器，但是会进入 888 服务器。不会进入用户安装的超先行包。
 - 在本仓库创建 `script-fix-xxx.cdb` 列出正在测试的卡。
 - 如果需要修改提示文本等，请在 `test-update-xxx.cdb` 列出正在测试的卡。
 
 完成上述步骤后，`ygopro-scripts-888` 的 `no-mc` 分支的全部脚本，会自动更新到 888 服务器；本仓库已有的脚本以本仓库为准。用户安装的超先行包只含本仓库的脚本，不含 `ygopro-scripts-888` 的任何脚本。`master` 分支用于需要进入 MyCard 服务器的脚本机制测试。
 
-每次 YGOPro 正式更新，需要把 `ygopro-scripts-888` 仓库的 `master` 和 `no-mc` 分支 reset 到最新的正式脚本版本。
+`ygopro-scripts-888` 是 MyCard 正式服和 888 服务器的脚本库。正式脚本库有更新时，逐个提交验证，通过后 cherry-pick 到它的 `master` 分支，再把 `no-mc` 分支 rebase 到 `master`。不要整个合并，也不要 reset。
 
 本方法测试的 BUG 进度在表格的「内核更新测试记录」标签页追踪。
 
