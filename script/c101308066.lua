@@ -172,7 +172,7 @@ end
 if FusionSpell then
 	--"「時の黒魔術師」のカード名が記された融合モンスター１体を融合召喚する"
 	function s.fs_fusfilter(c)
-		return aux.IsCodeListed(c,40235813)
+		return aux.IsCodeListed(c,40235813)==true
 	end
 	--"相手バトルフェイズに発動した場合"
 	function s.fs_opponents_battle_phase(tp)
