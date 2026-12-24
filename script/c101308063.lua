@@ -31,7 +31,9 @@ function s.thfilter(c,tp)
 		and (c:IsAbleToHand() or c:IsAbleToExtra())
 end
 function s.thtg(e,tp,eg,ep,ev,re,r,rp,chk)
-	if chk==0 then return Duel.IsExistingMatchingCard(s.chkfilter,tp,LOCATION_HAND+LOCATION_DECK+LOCATION_ONFIELD+LOCATION_GRAVE,0,1,nil) and Duel.IsExistingMatchingCard(s.thfilter,tp,LOCATION_ONFIELD,LOCATION_ONFIELD,1,nil,tp) end
+	local c=e:GetHandler()
+	if chk==0 then return Duel.IsExistingMatchingCard(s.chkfilter,tp,LOCATION_HAND+LOCATION_DECK+LOCATION_ONFIELD+LOCATION_GRAVE,0,1,nil)
+		and Duel.IsExistingMatchingCard(s.thfilter,tp,LOCATION_ONFIELD,LOCATION_ONFIELD,1,c,tp) end
 	local g=Duel.GetMatchingGroup(s.thfilter,tp,LOCATION_ONFIELD,LOCATION_ONFIELD,nil,tp)
 	Duel.SetOperationInfo(0,CATEGORY_TOHAND,g,1,0,LOCATION_ONFIELD)
 end
@@ -44,20 +46,20 @@ function s.thop(e,tp,eg,ep,ev,re,r,rp)
 	local sc=g:GetFirst()
 	local chkh=0
 	if not sc then return end
-	Duel.ConfirmCards(1-tp,sc)
 	if sc:IsLocation(LOCATION_HAND) then
-		Duel.HintSelection(g)
+		Duel.ConfirmCards(1-tp,sc)
 		Duel.ShuffleHand(tp)
 		chkh=1
-	elseif sc:IsLocation(LOCATION_ONFIELD) then
+	else
 		Duel.HintSelection(g)
 	end
 	Duel.Hint(HINT_SELECTMSG,tp,HINTMSG_RTOHAND)
-	local tg=Duel.SelectMatchingCard(tp,s.thfilter,tp,LOCATION_ONFIELD,LOCATION_ONFIELD,1,1,nil,tp)
-	if tg then
+	local rg=Duel.SelectMatchingCard(tp,s.thfilter,tp,LOCATION_ONFIELD,LOCATION_ONFIELD,1,1,nil,tp)
+	if rg then
+		Duel.HintSelection(rg)
 		Duel.BreakEffect()
-		Duel.SendtoHand(tg,nil,REASON_EFFECT)
-		if tg:IsExists(Card.IsLocation,1,nil,LOCATION_HAND+LOCATION_EXTRA) and chkh==1
+		Duel.SendtoHand(rg,nil,REASON_EFFECT)
+		if rg:IsExists(Card.IsLocation,1,nil,LOCATION_HAND+LOCATION_EXTRA) and chkh==1
 			and Duel.IsExistingMatchingCard(Card.IsAbleToHand,tp,0,LOCATION_ONFIELD,1,nil)
 			and Duel.SelectYesNo(tp,aux.Stringid(id,2)) then
 			Duel.Hint(HINT_SELECTMSG,tp,HINTMSG_RTOHAND)
