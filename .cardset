@@ -1,0 +1,8 @@
+# What of a commit the super-pre card set of ygopro-deploy is (its DESIGN.md
+# section 11), as the `server` job packs it for the servers: the databases
+# (the server reads them all, no merge), but script-fix.cdb, which no server
+# gets; the scripts; the strings. Patterns as gitignore's: *.cdb is the root's.
+*.cdb
+!script-fix.cdb
+script
+*.conf
