@@ -40,7 +40,7 @@ end
 function s.target(e,tp,eg,ep,ev,re,r,rp,chk)
 	local a=Duel.GetAttacker()
 	local d=a:GetBattleTarget()
-	if chk==0 then return Duel.IsPlayerCanRemove(tp) and Duel.IsPlayerCanRemove(tp,a) and Duel.IsPlayerCanRemove(tp,d) end
+	if chk==0 then return a:IsAbleToRemove(tp,POS_FACEUP,REASON_EFFECT) and d:IsAbleToRemove(tp,POS_FACEUP,REASON_EFFECT) end
 	local c=e:GetHandler()
 	c:SetTurnCounter(0)
 	--destroy
