@@ -107,6 +107,8 @@ end
 function s.thop(e,tp,eg,ep,ev,re,r,rp)
 	local c=e:GetHandler()
 	if c:IsRelateToChain() and aux.NecroValleyFilter()(c) then
-		Duel.SendtoHand(c,nil,REASON_EFFECT)
+		if Duel.SendtoHand(c,nil,REASON_EFFECT)>0 and c:IsLocation(LOCATION_HAND) then
+			Duel.ConfirmCards(1-tp,c)
+		end
 	end
 end
