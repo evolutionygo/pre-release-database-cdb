@@ -33,7 +33,7 @@ function s.initial_effect(c)
 end
 function s.fsmfiler(ec)
 	return	function(c)
-				return c:IsAbleToRemoveAsCost() and Duel.GetFlagEffect(ec:GetControler(),id)==0
+				return c:IsType(TYPE_MONSTER) and c:IsAbleToRemoveAsCost() and Duel.GetFlagEffect(ec:GetControler(),id)==0
 			end
 end
 function s.splimit(e,se,sp,st)
