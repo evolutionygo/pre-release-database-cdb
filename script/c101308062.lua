@@ -73,7 +73,8 @@ function s.imop(e,tp,eg,ep,ev,re,r,rp)
 		e1:SetRange(LOCATION_MZONE)
 		e1:SetCode(EFFECT_CANNOT_BE_EFFECT_TARGET)
 		e1:SetReset(RESET_EVENT+RESETS_STANDARD+RESET_PHASE+PHASE_END+RESET_OPPO_TURN)
-		e1:SetValue(aux.tgoval)
+		e1:SetLabel(1-tp)
+		e1:SetValue(s.tgval)
 		tc:RegisterEffect(e1)
 		local e2=e1:Clone()
 		e2:SetCode(EFFECT_INDESTRUCTABLE_COUNT)
@@ -81,6 +82,10 @@ function s.imop(e,tp,eg,ep,ev,re,r,rp)
 		e2:SetValue(s.val)
 		tc:RegisterEffect(e2)
 	end
+end
+--the opponent of the player who activated this card, whoever controls the monster now
+function s.tgval(e,re,rp)
+	return rp==e:GetLabel()
 end
 function s.val(e,re,r,rp)
 	if bit.band(r,REASON_BATTLE)~=0 then
