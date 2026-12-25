@@ -1,7 +1,6 @@
 --白鴉の森の幻妖魔女
 local s,id,o=GetID()
 function s.initial_effect(c)
-	c:SetSPSummonOnce(id)
 	--fusion material
 	c:EnableReviveLimit()
 	aux.AddFusionProcFun2(c,aux.FilterBoolFunction(Card.IsFusionSetCard,0x1f1),aux.FilterBoolFunction(Card.IsRace,RACE_ILLUSION+RACE_SPELLCASTER),true)
