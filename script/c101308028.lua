@@ -1,4 +1,4 @@
---リインゼルム•ギャロルザキア
+--リインゼルム・ギャロルザキア
 local s,id,o=GetID()
 function s.initial_effect(c)
 	aux.AddCodeList(c,84788710)
@@ -42,7 +42,7 @@ function s.tdop(e,tp,eg,ep,ev,re,r,rp)
 	local check=false
 	if g:GetCount()>0 then
 		Duel.HintSelection(g)
-		if g:IsExists(Card.IsRace,1,nil,RACE_DRAGON) then check=true end
+		if g:IsExists(aux.AND(Card.IsRace,Card.IsFaceup),1,nil,RACE_DRAGON) then check=true end
 		Duel.SendtoDeck(g,nil,SEQ_DECKSHUFFLE,REASON_EFFECT)
 		if check then
 			local e1=Effect.CreateEffect(e:GetHandler())

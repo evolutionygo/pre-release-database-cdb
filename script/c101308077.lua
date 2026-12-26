@@ -32,7 +32,7 @@ function s.initial_effect(c)
 	c:RegisterEffect(e3)
 end
 function s.costfilter(c)
-	return c:IsFaceupEx() and c:IsAbleToGraveAsCost() and c:IsType(TYPE_MONSTER) 
+	return c:IsFaceupEx() and c:IsAbleToGraveAsCost() and c:IsType(TYPE_MONSTER)
 		and (c:IsRace(RACE_DRAGON) and c:IsLocation(LOCATION_HAND) or c:IsSetCard(0x1f3))
 end
 function s.cost(e,tp,eg,ep,ev,re,r,rp,chk)
