@@ -117,7 +117,7 @@ function s.spop(e,tp,eg,ep,ev,re,r,rp)
 	if not tc then return end
 	Duel.HintSelection(sg)
 	local lv=c:GetLevel()-tc:GetLevel()
-	if Duel.Release(Group.FromCards(c,tc),REASON_EFFECT)>0 then
+	if Duel.Release(Group.FromCards(c,tc),REASON_EFFECT)==2 then
 		Duel.Hint(HINT_SELECTMSG,tp,HINTMSG_SPSUMMON)
 		local sc=Duel.SelectMatchingCard(tp,s.syfilter,tp,LOCATION_EXTRA,0,1,1,nil,e,tp,lv,nil):GetFirst()
 		if sc then
