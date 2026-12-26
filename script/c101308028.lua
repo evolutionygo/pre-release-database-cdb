@@ -36,13 +36,16 @@ function s.tdtg(e,tp,eg,ep,ev,re,r,rp,chk)
 	local g=Duel.GetMatchingGroup(Card.IsAbleToDeck,tp,0,LOCATION_ONFIELD+LOCATION_GRAVE,nil)
 	Duel.SetOperationInfo(0,CATEGORY_TODECK,g,1,0,0)
 end
+function s.dmfilter(c)
+	return c:IsFaceup() and c:IsType(TYPE_MONSTER) and c:IsRace(RACE_DRAGON)
+end
 function s.tdop(e,tp,eg,ep,ev,re,r,rp)
 	Duel.Hint(HINT_SELECTMSG,tp,HINTMSG_TODECK)
 	local g=aux.SelectCardFromFieldFirst(tp,aux.NecroValleyFilter(Card.IsAbleToDeck),tp,0,LOCATION_ONFIELD+LOCATION_GRAVE,1,2,nil)
 	local check=false
 	if g:GetCount()>0 then
 		Duel.HintSelection(g)
-		if g:IsExists(aux.AND(Card.IsRace,Card.IsFaceup),1,nil,RACE_DRAGON) then check=true end
+		if g:IsExists(s.dmfilter,1,nil) then check=true end
 		Duel.SendtoDeck(g,nil,SEQ_DECKSHUFFLE,REASON_EFFECT)
 		if check then
 			local e1=Effect.CreateEffect(e:GetHandler())
