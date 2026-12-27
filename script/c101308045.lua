@@ -1,4 +1,4 @@
---Evil★Twins テッキー・ティッキー
+--Evil★Twin’s テッキー・ティッキー
 local s,id,o=GetID()
 function s.initial_effect(c)
 	aux.AddLinkProcedure(c,nil,2,2,s.lcheck)

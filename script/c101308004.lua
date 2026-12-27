@@ -1,4 +1,4 @@
---身代わり闇・道化師 サギー
+--身代わりの闇・道化師 サギー
 local s,id,o=GetID()
 function s.initial_effect(c)
 	aux.AddCodeList(c,101308049,76045757)
