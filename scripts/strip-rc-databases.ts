@@ -9,10 +9,12 @@ const OFFICIAL_ID_LIMIT = 100000000;
 // 卡号差距不超过这个值才视为同一张卡的异画 alias；超出后只是规则同名，不能互相保留
 const ALIAS_SAME_CARD_MAX_DISTANCE = 50;
 const RC_SPECIALS_DIR = "rc-specials";
+const TYPE_TOKEN = 0x4000;
 
-type CardRow = {
+export type CardRow = {
   id: number;
   alias: number;
+  type: number;
 };
 
 type RcSpecialDeckIds = {
@@ -95,11 +97,12 @@ function applyRcSpecials(releasedIds: Set<number>): Set<number> {
 }
 
 function queryCards(db: Database): CardRow[] {
-  const result = db.exec("SELECT id, alias FROM datas");
+  const result = db.exec("SELECT id, alias, type FROM datas");
   const values = result[0]?.values ?? [];
-  return values.map(([id, alias]) => ({
+  return values.map(([id, alias, type]) => ({
     id: Number(id),
     alias: Number(alias ?? 0),
+    type: Number(type ?? 0),
   }));
 }
 
@@ -109,47 +112,29 @@ function queryIds(db: Database, sql: string): number[] {
   return values.map(([id]) => Number(id));
 }
 
-function hundredsDigit(id: number): number {
-  return Math.floor(id / 100) % 10;
-}
-
 function withoutHundredsDigit(id: number): number {
-  return id - hundredsDigit(id) * 100;
+  return id - (Math.floor(id / 100) % 10) * 100;
 }
 
 function isAliasOfSameCard(id: number, alias: number): boolean {
   return alias !== 0 && Math.abs(id - alias) <= ALIAS_SAME_CARD_MAX_DISTANCE;
 }
 
-function calculateKeptIds(
+export function calculateKeptIds(
   cards: CardRow[],
   releasedIds: Set<number>,
 ): Set<number> {
   const keptIds = new Set<number>();
-  const cardsByVariantKey = new Map<number, CardRow[]>();
-  const releasedVariantKeys = new Set<number>();
-
-  for (const id of releasedIds) {
-    if (hundredsDigit(id) === 0) {
-      releasedVariantKeys.add(id);
-    }
-  }
 
   for (const card of cards) {
     if (card.id < OFFICIAL_ID_LIMIT || releasedIds.has(card.id)) {
       keptIds.add(card.id);
     }
-
-    const variantKey = withoutHundredsDigit(card.id);
-    const variantGroup = cardsByVariantKey.get(variantKey) ?? [];
-    variantGroup.push(card);
-    cardsByVariantKey.set(variantKey, variantGroup);
   }
 
   let changed = true;
   while (changed) {
     changed = false;
-    const keptSnapshot = [...keptIds];
 
     for (const card of cards) {
       // 规则同名卡的 alias 常指向已发售正式卡，卡号差距很大，不能据此保留
@@ -168,26 +153,17 @@ function calculateKeptIds(
       }
     }
 
+    // 衍生物的卡号是本体的卡号加几百（101308015 -> 101308115），随本体保留。只限衍生物：普通卡只差百位时是另一张卡，
+    // 例如 26TP-JP401（100262401）和 26TP-JP101（100262001）发售日不同
     for (const card of cards) {
+      const maker = withoutHundredsDigit(card.id);
       if (
+        card.type & TYPE_TOKEN &&
         !keptIds.has(card.id) &&
-        releasedVariantKeys.has(withoutHundredsDigit(card.id))
+        (releasedIds.has(maker) || keptIds.has(maker))
       ) {
         keptIds.add(card.id);
         changed = true;
-      }
-    }
-
-    for (const id of keptSnapshot) {
-      if (hundredsDigit(id) !== 0) {
-        continue;
-      }
-
-      for (const card of cardsByVariantKey.get(id) ?? []) {
-        if (!keptIds.has(card.id)) {
-          keptIds.add(card.id);
-          changed = true;
-        }
       }
     }
   }
@@ -251,7 +227,9 @@ async function main() {
   }
 }
 
-main().catch((error) => {
-  console.error(error);
-  process.exit(1);
-});
+if (require.main === module) {
+  main().catch((error) => {
+    console.error(error);
+    process.exit(1);
+  });
+}
