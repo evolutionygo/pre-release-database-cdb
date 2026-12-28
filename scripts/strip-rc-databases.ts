@@ -1,11 +1,10 @@
-import crypto from "node:crypto";
 import fs from "node:fs";
 import path from "node:path";
-import JSZip from "jszip";
 import initSqlJs, { Database } from "sql.js";
 import YGOProDeck from "ygopro-deck-encode";
+import { parseReleasedCards } from "./released-cards";
 
-const YGOCDB_API_BASE = "https://ygocdb.com/api/v0";
+const RELEASED_CARDS_FILE = "released-cards.json";
 const OFFICIAL_ID_LIMIT = 100000000;
 // 卡号差距不超过这个值才视为同一张卡的异画 alias；超出后只是规则同名，不能互相保留
 const ALIAS_SAME_CARD_MAX_DISTANCE = 50;
@@ -16,83 +15,18 @@ type CardRow = {
   alias: number;
 };
 
-type YgocdbCard = {
-  id: number;
-};
-
 type RcSpecialDeckIds = {
   ids: Set<number>;
   fileCount: number;
   skipped: boolean;
 };
 
-async function fetchBuffer(url: string): Promise<Buffer> {
-  const response = await fetch(url);
-  if (!response.ok) {
-    throw new Error(`Request failed: ${url} (${response.status})`);
-  }
-  return Buffer.from(await response.arrayBuffer());
-}
-
-function parseJsonpObject(buffer: Buffer): Record<string, number> {
-  const text = buffer.toString("utf-8").trim();
-  if (text.startsWith("{")) {
-    return JSON.parse(text);
-  }
-
-  const match = text.match(/^[^(]*\((.*)\);?$/s);
-  if (!match) {
-    throw new Error("Cannot parse idChangelog response");
-  }
-  return JSON.parse(match[1]);
-}
-
-async function fetchReleasedCardIds(): Promise<Set<number>> {
-  const [cardsZipBuffer, cardsZipMd5Buffer, idChangelogBuffer] =
-    await Promise.all([
-      fetchBuffer(`${YGOCDB_API_BASE}/cards.zip`),
-      fetchBuffer(`${YGOCDB_API_BASE}/cards.zip.md5`),
-      fetchBuffer(`${YGOCDB_API_BASE}/idChangelog.jsonp`),
-    ]);
-
-  const zip = await JSZip.loadAsync(cardsZipBuffer);
-  const cardsJsonFile = zip.file("cards.json");
-  if (!cardsJsonFile) {
-    throw new Error("cards.zip does not contain cards.json");
-  }
-
-  const cardsJsonBuffer = Buffer.from(await cardsJsonFile.async("uint8array"));
-  const expectedMd5 = cardsZipMd5Buffer
-    .toString("utf-8")
-    .trim()
-    .replace(/^"|"$/g, "");
-  const actualMd5 = crypto
-    .createHash("md5")
-    .update(cardsJsonBuffer)
-    .digest("hex");
-
-  if (expectedMd5 !== actualMd5) {
-    throw new Error(
-      `ygocdb cards.json md5 mismatch: expected ${expectedMd5}, got ${actualMd5}`,
-    );
-  }
-
-  const cards = JSON.parse(cardsJsonBuffer.toString("utf-8")) as Record<
-    string,
-    YgocdbCard
-  >;
-  const releasedIds = new Set<number>();
-  for (const card of Object.values(cards)) {
-    releasedIds.add(card.id);
-  }
-
-  const idChangelog = parseJsonpObject(idChangelogBuffer);
-  for (const [oldId, newId] of Object.entries(idChangelog)) {
-    releasedIds.add(Number(oldId));
-    releasedIds.add(newId);
-  }
-
-  return releasedIds;
+/** From released-cards.ts. Official ids need no entry: calculateKeptIds keeps them all. */
+function readReleasedCardIds(): Set<number> {
+  const list = parseReleasedCards(
+    fs.readFileSync(RELEASED_CARDS_FILE, "utf-8"),
+  );
+  return new Set([...list.official, ...Object.keys(list.released).map(Number)]);
 }
 
 function readRcSpecialDeckIds(dirPath: string): RcSpecialDeckIds {
@@ -296,8 +230,10 @@ async function main() {
     process.exit(1);
   }
 
-  const releasedIds = await fetchReleasedCardIds();
-  console.log(`Loaded ${releasedIds.size} released card ids from ygocdb`);
+  const releasedIds = readReleasedCardIds();
+  console.log(
+    `Loaded ${releasedIds.size} released card ids from ${RELEASED_CARDS_FILE}`,
+  );
   const adjustedReleasedIds = applyRcSpecials(releasedIds);
 
   const sqlJsDistDir = path.dirname(require.resolve("sql.js/dist/sql-wasm.js"));

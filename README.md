@@ -54,6 +54,14 @@ https://cdn02.moecube.com:444/ygopro-super-pre/versions/master/pre-release-code2
 
 CI 会自动计算已经发售的卡，并把修正后的 RC 用 cdb 放入 `tiramisu.moenext.com:8911`。
 
+符合以下任何一条、并且日期已到的卡，算已发售。日期都是日本时间。只有正式卡号不算，因为正式卡号可能在发售前就公布：
+
+1. `mycard/pre-release-codes` 里有它的正式卡号，并且 `mycard/ygopro-card-list` 里有这张正式卡的首次发售日。
+2. cdb 的文件名是科乐美[商品页](https://www.yugioh-card.com/japan/products/)上的商品代号时（例如 `PASO.cdb`）：里面的卡都按该商品的发售日。
+3. 其他 cdb（例如 `etc.cdb`）的卡：用脚本第一行的日文卡名，在科乐美官方卡片数据库的[卡包列表](https://www.db.yugioh-card.com/yugiohdb/card_list.action?request_locale=ja)里找最近半年已发售、收录了它的卡包。攻守、属性、等级或魔法陷阱种类对不上的不算。
+
+这份名单由 `master` 的流水线每天最多生成一次，存放在 https://minio.moenext.com:9000/mycard/ygopro-super-pre/released-cards.json ，当天的其他流水线直接使用。查询失败时继续使用上一份。第 3 种里没有脚本的卡（通常怪兽）查不到，会在 `strip_rc_databases` 的日志里列出，需要放进 `rc-specials/include`。
+
 自动计算结果会通过根目录的 `rc-specials/include` 和 `rc-specials/exclude` 进行修正。这两个目录用于放置 YDK 卡组：
 
 修正基准应当参照上次 GitLab CI 的 `strip_rc_databases` 结果。

@@ -39,6 +39,8 @@ lerna-debug.log*
 /config.yaml
 
 /test-release.cdb
+/released-cards.json
+/released-cards.json.new
 /pre-release-code2name.json
 /bin
 /wasm-bin

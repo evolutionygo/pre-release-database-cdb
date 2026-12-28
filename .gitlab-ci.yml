@@ -91,7 +91,16 @@ strip_rc_databases:
     - npm_ci
   tags:
     - docker
+  # One at a time, so that the list of released cards is made at most once a day: the next one finds it stored
+  resource_group: released-cards
+  variables:
+    RELEASED_CARDS: mycard/ygopro-super-pre/released-cards.json
   script:
+    - ./node_modules/.bin/ts-node scripts/released-cards.ts "https://minio.moenext.com:9000/$RELEASED_CARDS" released-cards.json
+    - |
+      if [ -f released-cards.json.new ] && [ "${CI_COMMIT_BRANCH:-}" = master ]; then
+        aws s3 --endpoint=https://minio.moenext.com:9000 cp released-cards.json "s3://$RELEASED_CARDS" || echo "The new list is not stored; the next pipeline makes it again."
+      fi
     - ./node_modules/.bin/ts-node scripts/strip-rc-databases.ts test-release.cdb test-update.cdb
   artifacts:
     paths:
