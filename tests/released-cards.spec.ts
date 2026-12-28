@@ -41,6 +41,8 @@ const packPage = (...cards: [name: string, spec?: string][]) =>
     )
     .join("");
 
+const COMING_SOON = '<div id="article_body"><p>Coming Soon</p></div>';
+
 const packList = (packs: Record<string, string>) =>
   Object.entries(packs)
     .map(
@@ -132,9 +134,16 @@ describe("released cards: reading", () => {
 
   it("compares names in any width", () => {
     const cards = packCards(packPage(["Ａ＆Ｂ"], ["A&amp;Bの者"]));
-    expect(Object.keys(cards)).toEqual(["A&B", "A&Bの者"]);
+    expect(Object.keys(cards!)).toEqual(["A&B", "A&Bの者"]);
     expect(comparableName("Ａ ＆ B")).toBe("A&B");
     expect(() => packCards("<html></html>")).toThrow();
+  });
+
+  it("tells a pack that is not open from a page it cannot read", () => {
+    expect(packCards(COMING_SOON)).toBeNull();
+    expect(() =>
+      packCards(`<div id="card_list"></div>${COMING_SOON}`),
+    ).toThrow();
   });
 
   it.each<[string, Partial<CardRow>, string]>([
@@ -211,6 +220,7 @@ describe("released cards: a new list", () => {
     4: "2026-12-28",
     5: "2005-01-01",
     6: "2026-12-21",
+    7: "2026-12-28",
   };
   const pages: Record<string, string> = {
     1: packPage(["発売済み"]),
@@ -222,6 +232,7 @@ describe("released cards: a new list", () => {
     4: packPage(["本日発売"]),
     5: packPage(["昔のカード"]),
     6: packPage(["何か"]),
+    7: COMING_SOON,
   };
 
   const make = async (packs: ReleasedCards["packs"] = {}) => {
@@ -280,14 +291,15 @@ describe("released cards: a new list", () => {
 
   it("reads no pack of the future or older than half a year", async () => {
     const { read, result } = await make();
-    expect(read.sort()).toEqual(["1", "2", "4", "6"]);
+    expect(read.sort()).toEqual(["1", "2", "4", "6", "7"]);
+    // 7 is not open yet: the others count all the same, and it is asked again
     expect(Object.keys(result.packs)).toEqual(["1", "2", "4", "6"]);
   });
 
   it("reads a pack it has again only in its first week", async () => {
     const first = (await make()).result;
     const { read, result } = await make(first.packs);
-    expect(read.sort()).toEqual(["4", "6"]);
+    expect(read.sort()).toEqual(["4", "6", "7"]);
     expect(result).toEqual(first);
   });
 
@@ -303,7 +315,7 @@ describe("released cards: a new list", () => {
       (line) => /^1/.test(line) && !/: released /.test(line),
     );
     expect(about).toHaveLength(2);
-    expect(about[0]).toMatch(/^100000005: no Japanese name/);
+    expect(about[0]).toMatch(/^100000005: no script/);
     expect(about[1]).toMatch(/^100000006 .*罠 通常/);
   });
 });

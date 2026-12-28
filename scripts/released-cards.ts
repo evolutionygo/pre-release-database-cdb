@@ -8,7 +8,8 @@
  * 1. mycard/pre-release-codes has its official code, and mycard/ygopro-card-list that card's first release.
  * 2. Its database is named after a product on Konami's products page (PASO.cdb: paso): by the product's release date.
  * 3. For the databases that are no product: a pack of the last half year in the list of Konami's card database has a card of the same figures and of the Japanese
- *    name in the first line of the card's script: by the pack's release date.
+ *    name in the first line of the card's script, or in rc-specials/names.json for a card without one: by the pack's
+ *    release date.
  * A released card stays released. If something cannot be read, the stored list is used and the next pipeline tries again.
  */
 import fs from "node:fs";
@@ -27,6 +28,7 @@ const PRODUCTS_URL = "https://www.yugioh-card.com/japan/products/";
 const DATABASE_URL = "https://www.db.yugioh-card.com/yugiohdb/";
 const PACK_LIST_URL = `${DATABASE_URL}card_list.action?request_locale=ja`;
 const PACK_URL = `${DATABASE_URL}card_search.action?request_locale=ja&ope=1&sess=1&rp=99999&pid=`;
+const NAMES_FILE = "rc-specials/names.json";
 const MIN_PRE_RELEASE_CODE = 100_000_000;
 const TYPE_TOKEN = 0x4000;
 /** Packs older than this are not read: a pre-release card is not in them */
@@ -213,8 +215,11 @@ function figuresOfListed(row: string): string {
   return [attribute, ...[level, atk, def].map(lastWord)].join(" ");
 }
 
-/** The cards on a pack's page: comparable name -> figures */
-export function packCards(page: string): Record<string, string> {
+/** The cards on a pack's page: comparable name -> figures; null if it is not open yet */
+export function packCards(page: string): Record<string, string> | null {
+  if (!page.includes('id="card_list"') && /\bComing Soon\b/.test(page)) {
+    return null;
+  }
   const cards: Record<string, string> = {};
   for (const row of page.split(/<div class="t_row\s+c_normal/).slice(1)) {
     const name = /<span class="card_name">([\s\S]*?)<\/span>/.exec(row);
@@ -249,6 +254,7 @@ async function readPacks(
   before: Record<string, Pack>,
   today: string,
   fetchText: FetchText,
+  log: (line: string) => void,
 ): Promise<Record<string, Pack>> {
   const packs: Record<string, Pack> = {};
   for (const [pid, day] of packDays(await fetchText(PACK_LIST_URL))) {
@@ -257,10 +263,18 @@ async function readPacks(
       continue;
     }
     const known = before[pid];
-    packs[pid] =
-      known && known.day === day && age > PACK_SETTLED_DAYS
-        ? known
-        : { day, cards: packCards(await fetchText(PACK_URL + pid)) };
+    if (known && known.day === day && age > PACK_SETTLED_DAYS) {
+      packs[pid] = known;
+      continue;
+    }
+    const cards = packCards(await fetchText(PACK_URL + pid));
+    if (cards) {
+      packs[pid] = { day, cards };
+    } else {
+      log(
+        `Pack ${pid} of ${day}: not open yet at Konami's, asked again tomorrow`,
+      );
+    }
   }
   return packs;
 }
@@ -286,7 +300,7 @@ export async function makeReleasedCards(options: {
       `${set}: ${products.get(set) ?? "no product, its cards by their names"}`,
     );
   }
-  const packs = await readPacks(previous?.packs ?? {}, today, fetchText);
+  const packs = await readPacks(previous?.packs ?? {}, today, fetchText, log);
 
   const known = new Set(official);
   const released: Record<string, string> = { ...previous?.released };
@@ -307,7 +321,7 @@ export async function makeReleasedCards(options: {
     }
     const name = nameOf(code);
     if (!name) {
-      log(`${code}: no Japanese name (no script); by hand in rc-specials`);
+      log(`${code}: no script; its Japanese name is missing in ${NAMES_FILE}`);
       continue;
     }
     const listed = Object.values(packs)
@@ -392,6 +406,9 @@ async function main() {
   }
 
   const cards = await readCards();
+  const names: Record<string, string> = JSON.parse(
+    fs.readFileSync(NAMES_FILE, "utf-8"),
+  );
   const today = dayInJapan(Date.now());
   let requests = 0;
   const { list, isNew } = await currentReleasedCards({
@@ -415,7 +432,7 @@ async function main() {
           const file = path.join("script", `c${code}.lua`);
           return fs.existsSync(file)
             ? nameOfScript(fs.readFileSync(file, "utf-8"))
-            : null;
+            : (names[code] ?? null);
         },
         previous,
         today,
