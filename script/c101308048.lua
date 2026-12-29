@@ -45,13 +45,14 @@ function s.spfilter(c,e,tp,ct)
 		and c:IsCanBeSpecialSummoned(e,0,tp,false,false)
 		and Duel.GetLocationCountFromEx(tp,tp,nil,c)>0
 end
-function s.spop(e,tp,eg,ep,ev,re,r,rp)·
+function s.spop(e,tp,eg,ep,ev,re,r,rp)
 	Duel.DiscardDeck(tp,3,REASON_EFFECT)
 	local og=Duel.GetOperatedGroup():Filter(s.tgfilter,nil)
 	if og:GetCount()>0 then
 		local ct=og:GetClassCount(Card.GetOriginalAttribute)
 		if Duel.IsExistingMatchingCard(s.spfilter,tp,LOCATION_EXTRA,0,1,nil,e,tp,ct)
 			and Duel.SelectYesNo(tp,aux.Stringid(id,2)) then
+			Duel.BreakEffect()
 			Duel.Hint(HINT_SELECTMSG,tp,HINTMSG_SPSUMMON)
 			local g=Duel.SelectMatchingCard(tp,s.spfilter,tp,LOCATION_EXTRA,0,1,1,nil,e,tp,ct)
 			if g:GetCount()>0 then
