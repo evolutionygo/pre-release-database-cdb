@@ -16,8 +16,7 @@ end
 function s.condition(e,tp,eg,ep,ev,re,r,rp)
 	if not Duel.IsChainNegatable(ev) then return false end
 	if not re:IsActiveType(TYPE_MONSTER) and not re:IsHasType(EFFECT_TYPE_ACTIVATE) then return false end
-	local ph=Duel.GetCurrentPhase()
-	return Duel.GetTurnPlayer()~=tp and (Duel.IsMainPhase() or ph>=PHASE_BATTLE_START and ph<=PHASE_BATTLE)
+	return Duel.GetTurnPlayer()~=tp and (Duel.IsMainPhase() or Duel.IsBattlePhase())
 		and rp==1-tp and re:IsHasCategory(CATEGORY_SPECIAL_SUMMON)
 end
 function s.target(e,tp,eg,ep,ev,re,r,rp,chk)
@@ -25,13 +24,13 @@ function s.target(e,tp,eg,ep,ev,re,r,rp,chk)
 	Duel.SetOperationInfo(0,CATEGORY_NEGATE,eg,1,0,0)
 end
 function s.cfilter(c)
-	return c:IsFaceup() and c:IsSummonType(SUMMON_TYPE_NORMAL)
+	return c:IsSummonType(SUMMON_TYPE_NORMAL)
 end
 function s.rmfilter(c)
 	return c:IsSummonType(SUMMON_TYPE_SPECIAL) and c:IsAbleToRemove()
 end
 function s.operation(e,tp,eg,ep,ev,re,r,rp)
-	if Duel.NegateActivation(ev) and re:GetHandler():IsRelateToChain(ev)
+	if Duel.NegateActivation(ev)
 		and (Duel.IsExistingMatchingCard(s.cfilter,tp,LOCATION_MZONE,0,1,nil)
 		or Duel.GetActivityCount(1-tp,ACTIVITY_NORMALSUMMON)==0)
 		and Duel.IsExistingMatchingCard(s.rmfilter,tp,0,LOCATION_MZONE,1,nil)
@@ -46,6 +45,6 @@ function s.operation(e,tp,eg,ep,ev,re,r,rp)
 		e1:SetTargetRange(0,1)
 		e1:SetValue(2)
 		e1:SetReset(RESET_PHASE+PHASE_END)
-		Duel.RegisterEffect(e1,tp)	
+		Duel.RegisterEffect(e1,tp)
 	end
 end
