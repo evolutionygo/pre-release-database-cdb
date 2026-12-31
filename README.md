@@ -26,6 +26,8 @@ https://cdn02.moecube.com:444/ygopro-super-pre/archive/ygopro-super-pre.ypk
 
 #### 版本检测文件
 
+CI 在 `master` 分支构建时更新 `versions/master/`，在发布 Git 标签时更新 `data/`。`version.txt` 记录对应 Git 提交的 Unix 时间戳（秒）。
+
 https://cdn02.moecube.com:444/ygopro-super-pre/versions/master/version.txt
 https://cdn02.moecube.com:444/ygopro-super-pre/versions/master/test-release-v2.json
 
