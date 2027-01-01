@@ -59,6 +59,9 @@ end
 function s.spfilter(c,tp)
 	return c:IsType(TYPE_FLIP) and Duel.GetMZoneCount(tp,c)>0
 end
+function s.relfilter(c)
+	return c:IsType(TYPE_FLIP)
+end
 function s.sptg(e,tp,eg,ep,ev,re,r,rp,chk)
 	local c=e:GetHandler()
 	if chk==0 then return Duel.CheckReleaseGroupEx(tp,s.spfilter,1,REASON_EFFECT,true,nil,tp)
@@ -68,10 +71,14 @@ function s.sptg(e,tp,eg,ep,ev,re,r,rp,chk)
 end
 function s.spop(e,tp,eg,ep,ev,re,r,rp)
 	local c=e:GetHandler()
-	local g=Duel.SelectReleaseGroupEx(tp,s.spfilter,1,1,REASON_EFFECT,true,nil,tp)
+	--one that leaves a zone for this card, if there is any
+	local filter=s.spfilter
+	if not Duel.CheckReleaseGroupEx(tp,filter,1,REASON_EFFECT,true,nil,tp) then filter=s.relfilter end
+	local g=Duel.SelectReleaseGroupEx(tp,filter,1,1,REASON_EFFECT,true,nil,tp)
 	if g:GetCount()>0 and Duel.Release(g,REASON_EFFECT)>0
-		and Duel.GetLocationCount(tp,LOCATION_MZONE)>0
-		and c:IsRelateToChain() and aux.NecroValleyFilter()(c) then
-		Duel.SpecialSummon(c,0,tp,tp,false,false,POS_FACEUP_ATTACK+POS_FACEDOWN_DEFENSE)
+		and c:IsRelateToChain() and aux.NecroValleyFilter()(c)
+		and Duel.SpecialSummon(c,0,tp,tp,false,false,POS_FACEUP_ATTACK+POS_FACEDOWN_DEFENSE)>0
+		and c:IsFacedown() then
+		Duel.ConfirmCards(1-tp,c)
 	end
 end
