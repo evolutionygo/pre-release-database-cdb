@@ -81,9 +81,12 @@ end
 function s.lpop(tp,d1,d2,d3)
 	if s.dmatch(d1,d2,d3,1,2,3) then
 		Duel.SetLP(tp,math.ceil(Duel.GetLP(tp)/2))
+		return true
 	elseif s.dmatch(d1,d2,d3,4,5,6) then
 		Duel.SetLP(tp,Duel.GetLP(tp)*2)
+		return true
 	end
+	return false
 end
 function s.skipop(e,tp)
 	local turnp=Duel.GetTurnPlayer()
@@ -106,8 +109,10 @@ end
 function s.operation(e,tp,eg,ep,ev,re,r,rp)
 	local ac=Duel.GetChainInfo(0,CHAININFO_TARGET_PARAM)
 	local d1,d2,d3=Duel.TossDice(tp,3)
-	s.lpop(tp,d1,d2,d3)
 	Duel.BreakEffect()
+	if s.lpop(tp,d1,d2,d3) then
+		return
+	end
 	if d1==d2 and d2==d3 then
 		if d1==1 then
 			Duel.Draw(tp,5,REASON_EFFECT)
